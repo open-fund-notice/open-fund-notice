@@ -387,3 +387,24 @@ Over the API, authenticity comes from the authenticated connection.
 ## 9. License
 
 Proposed: specification and schema under **CC BY 4.0**, reference code under **Apache 2.0**. Anyone may implement OFN, with or without Zahlenwerk.
+
+## Appendix A. Identifiers and openfunds (informative)
+
+[openfunds](https://openfunds.org/) is a field dictionary for fund master data, maintained by the openfunds association. It describes the fund itself (identifiers, fees, terms, classifications), mostly for UCITS and open-ended AIFs. OFN describes what one investor pays or receives. The two do not overlap: openfunds has no per-investor or per-transaction fields such as investor code, called or uncalled amounts, capital account or payment instructions.
+
+Where an OFN field holds the same fact as an openfunds field, it takes the same value in the same code list, so a reader can join OFN notices to openfunds master data without a mapping:
+
+| OFN field | openfunds ID | openfunds field name | Note |
+|---|---|---|---|
+| `fund.lei` | OFST010030 | LEI Of Fund | ISO 17442. |
+| `fund.isin` | OFST020000 | ISIN | openfunds holds the ISIN per share class; OFN has one ISIN per fund or vehicle. Closed-end PE/VC funds often have none. |
+| `fund.domicile` | OFST010010 | Fund Domicile Alpha-2 | ISO 3166-1 alpha-2 in both. |
+| `fund.legal_name` | OFST010020 | Legal Fund Name Including Umbrella | `fund.name` is the name the fund is known by and has no openfunds equivalent. |
+| `fund.currency` | OFST010410 | Fund Currency | Base currency, ISO 4217 in both. |
+| `issuer.lei` (`issuer.role` = `manager`) | OFST001030 | LEI Of ManCo | Only when the issuer is the management company. A general partner, administrator or portal has no direct openfunds equivalent. |
+
+openfunds also has static fund-level fields for private-markets funds that OFN does not carry, because they describe the fund rather than a notice: OFST010264 Has Capital Commitment, OFST010265 Has Capital Calls, OFST010266 Capital Calls Frequency, OFST010290 Primary Investment Strategy of Private Markets Fund, OFST010295 Sub-Investment Strategy of Private Markets Fund, OFST160042 Is ELTIF. If a later OFN version adds a fund strategy, it should use the code list of OFST010290 / OFST010295 rather than define its own.
+
+This appendix adds no fields: every OFN field above already exists in the schema, and 0.1 does not allow unknown fields (3.5). The mapping is checked against openfunds field version 2.14.0 (24 September 2026).
+
+openfunds field IDs and names are published by the openfunds association under [CC BY-ND 4.0](https://openfunds.org/about/licence/), source www.openfunds.org. OFN only refers to them and does not copy or change their definitions; the full definitions are in the [openfunds field list](https://openfunds.org/fieldmenu/fields/).
