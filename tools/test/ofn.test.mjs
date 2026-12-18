@@ -233,9 +233,11 @@ test("fund reports (0.2): rules on fee lines, periods and the capital account", 
   h.report.holdings[0].fair_value = "9000000.00"; // sum no longer matches
   h.report.holdings[4].fair_value = "1.00"; // written off but still valued
   h.report.holdings.push({ ...h.report.holdings[1] }); // twice
+  h.report.holdings[3].realised_cost = "8000000.00"; // more than cost
+  h.report.holdings[2].exit_type = "write_off"; // but still held
   const hv = OFN.validateNotice(h);
   const hp = hv.findings.map((f) => `${f.level} ${f.path}`);
-  for (const p of ["warning report.fund_figures.investments_at_fair_value", "error report.holdings[4].fair_value", "error report.holdings[5].name"]) {
+  for (const p of ["warning report.fund_figures.investments_at_fair_value", "error report.holdings[4].fair_value", "error report.holdings[5].name", "error report.holdings[3].realised_cost", "error report.holdings[2].exit_type"]) {
     assert.ok(hp.includes(p), `${p} in ${hp}`);
   }
 
@@ -271,6 +273,6 @@ test("the template's report example becomes a valid fund report", () => {
   assert.equal(ex.notice.ofn_version, "0.2");
   assert.equal(ex.notice.report.fees_expenses.length, 6);
   assert.deepEqual(ex.notice.statement, undefined);
-  assert.deepEqual(ex.notice.report.holdings, example("quarterly-report.json").report.holdings.map(({ legal_name, stage, description, ...h }) => h));
+  assert.deepEqual(ex.notice.report.holdings, example("quarterly-report.json").report.holdings.map(({ legal_name, ...h }) => h));
   assert.equal(ex.notice.report.fund_figures.carried_interest_accrued, "1180000.00");
 });

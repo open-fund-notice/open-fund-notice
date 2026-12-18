@@ -1089,7 +1089,7 @@
         },
         "cost": {
           "$ref": "#/$defs/amount",
-          "description": "Total invested since inception, including follow-ons."
+          "description": "Invested since inception, follow-ons included, also the part since sold."
         },
         "fair_value": {
           "$ref": "#/$defs/amount",
@@ -1099,12 +1099,50 @@
           "$ref": "#/$defs/amount",
           "description": "Proceeds received since inception."
         },
-        "valuation_method": {
-          "type": "string",
-          "description": "E.g. 'Last round', 'Multiples', 'DCF', 'Cost'."
+        "realised_cost": {
+          "$ref": "#/$defs/amount",
+          "description": "The part of cost that has been sold or written off. cost - realised_cost is the cost still held."
         },
-        "description": {
-          "type": "string"
+        "exit_date": {
+          "$ref": "#/$defs/date",
+          "description": "Date of the (last) exit or write-off; for a partial exit, the latest sale."
+        },
+        "exit_type": {
+          "enum": [
+            "trade_sale",
+            "ipo",
+            "secondary",
+            "buyback",
+            "write_off",
+            "other"
+          ]
+        },
+        "valuation_method": {
+          "enum": [
+            "last_round",
+            "safe_cap",
+            "convertible",
+            "cost",
+            "secondary",
+            "public_price",
+            "multiples",
+            "dcf",
+            "nav",
+            "other"
+          ],
+          "description": "How fair_value was set: last priced round, SAFE cap, convertible loan, cost, secondary transaction, listed price, multiples, discounted cash flow, NAV of an underlying fund, other."
+        },
+        "valuation_note": {
+          "type": "string",
+          "description": "Free text on the valuation, e.g. which multiple."
+        },
+        "profile": {
+          "type": "string",
+          "description": "What the company does, one or two sentences."
+        },
+        "period_note": {
+          "type": "string",
+          "description": "What happened in the period: rounds, exits, write-downs."
         }
       },
       "additionalProperties": false

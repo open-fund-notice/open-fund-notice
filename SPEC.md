@@ -258,10 +258,14 @@ A `fund_report` can go out two ways:
 | `country`, `sector`, `stage`, `website` | ISO 3166-1 alpha-2; the others free text. |
 | `first_investment_date` | Date of the first investment. |
 | `ownership` | Fully diluted stake the fund holds, as a fraction. |
-| `cost` | Invested since inception, follow-ons included. |
+| `cost` | Invested since inception, follow-ons included, also the part since sold. |
+| `realised_cost` | The part of `cost` sold or written off; `cost` − `realised_cost` is the cost still held. Splits realised from unrealised gain. |
 | `fair_value` | At `period_end`; `0.00` once realised or written off. |
 | `realised_proceeds` | Received since inception. |
-| `valuation_method`, `description` | Free text, e.g. "Last round", "Multiples", "Cost". |
+| `exit_date`, `exit_type` | For a company sold, partly sold or written off: date of the (latest) exit and `trade_sale`, `ipo`, `secondary`, `buyback`, `write_off` or `other`. |
+| `valuation_method` | `last_round`, `safe_cap`, `convertible`, `cost`, `secondary`, `public_price`, `multiples`, `dcf`, `nav` (of an underlying fund) or `other`; details in `valuation_note`. |
+| `profile` | What the company does, one or two sentences. |
+| `period_note` | What happened in the period: rounds, exits, write-downs. |
 
 | OFN `type` | Meaning |
 |---|---|
@@ -292,7 +296,7 @@ Rules:
 - `fund_figures.size` equals `fund.size` if both are given. `called_to_date` + `unfunded` = `size` + `recallable_distributed_to_date` (as for the investor in 3.2); a report that keeps recallable amounts out of `unfunded` gets a warning, not an error.
 - `tvpi` = `dpi` + `rvpi` within 0.01 (a warning, because of rounding).
 - `carried_interest_accrued` is not negative.
-- Holdings: one entry per `name`; amounts not negative; `ownership` between 0 and 1; a realised or written-off company has `fair_value` 0. The `cost` and `fair_value` of the companies still held (`unrealised`, `partially_realised`) add up to `investments_at_cost` and `investments_at_fair_value` (a warning, since some funds hold other assets there).
+- Holdings: one entry per `name`; amounts not negative; `ownership` between 0 and 1; a realised or written-off company has `fair_value` 0; `realised_cost` is not more than `cost`; `exit_type` `write_off` goes with status `written_off` and only with it. Warnings: a company no longer held has no `exit_date`, or has not realised all its cost. The cost still held (`cost` − `realised_cost`) and the `fair_value` of the companies still held (`unrealised`, `partially_realised`) add up to `investments_at_cost` and `investments_at_fair_value` (a warning, since some funds hold other assets there).
 
 **Alignment.** The fields follow the two ILPA templates in use since Q1 2026, and the Invest Europe guidelines:
 
@@ -310,7 +314,7 @@ Rules:
 | | Performance: IRR, TVPI, DPI, RVPI | `performance` |
 | | Fees, expenses and carried interest | `fees_expenses` |
 | | Valuation policy and status | `valuation_basis`, `valuation_status` |
-| | Portfolio: company, country, sector, stage, date of first investment, stake, cost, fair value, proceeds, valuation method | `holdings` |
+| | Portfolio: company, country, sector, stage, date of first investment, stake, cost, fair value, proceeds, valuation method, exits | `holdings` |
 
 The categories are OFN's own, grouped like the ILPA Reporting Template. Before 0.2 is final they get checked line by line against the ILPA workbook, with a mapping column as in 3.3.1. ILPA's templates and workbooks remain ILPA's.
 

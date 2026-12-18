@@ -167,7 +167,8 @@
         "cost": "5200000.00",
         "fair_value": "9800000.00",
         "realised_proceeds": "0.00",
-        "valuation_method": "Last round"
+        "valuation_method": "last_round",
+        "profile": "Production planning software for mid-sized manufacturers."
       },
       {
         "name": "Kvist Analytics",
@@ -180,7 +181,8 @@
         "cost": "4100000.00",
         "fair_value": "6300000.00",
         "realised_proceeds": "0.00",
-        "valuation_method": "Multiples"
+        "valuation_method": "multiples",
+        "valuation_note": "8x ARR, peer multiples less 25 %"
       },
       {
         "name": "Nordwerk Robotics",
@@ -193,7 +195,7 @@
         "cost": "3600000.00",
         "fair_value": "3600000.00",
         "realised_proceeds": "0.00",
-        "valuation_method": "Cost"
+        "valuation_method": "cost"
       },
       {
         "name": "Havbris",
@@ -203,11 +205,14 @@
         "first_investment_date": "2025-06-11",
         "status": "partially_realised",
         "ownership": "0.064",
-        "cost": "3500000.00",
+        "cost": "7000000.00",
         "fair_value": "2400000.00",
         "realised_proceeds": "4750000.00",
-        "valuation_method": "Last round",
-        "description": "Secondary sale of half the stake in Q3 2026"
+        "realised_cost": "3500000.00",
+        "exit_date": "2026-08-21",
+        "exit_type": "secondary",
+        "valuation_method": "last_round",
+        "period_note": "Secondary sale of half the stake"
       },
       {
         "name": "Lumo Health",
@@ -220,7 +225,10 @@
         "cost": "900000.00",
         "fair_value": "0.00",
         "realised_proceeds": "0.00",
-        "description": "Wound down in 2025; written off in full"
+        "realised_cost": "900000.00",
+        "exit_date": "2025-10-31",
+        "exit_type": "write_off",
+        "period_note": "Wound down; written off in full"
       }
     ],
     "documents": [

@@ -153,7 +153,8 @@
         <Cost currency="EUR">5200000.00</Cost>
         <FairValue currency="EUR">9800000.00</FairValue>
         <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
-        <ValuationMethod>Last round</ValuationMethod>
+        <ValuationMethod>last_round</ValuationMethod>
+        <Profile>Production planning software for mid-sized manufacturers.</Profile>
       </Holding>
       <Holding status="unrealised">
         <Name>Kvist Analytics</Name>
@@ -165,7 +166,8 @@
         <Cost currency="EUR">4100000.00</Cost>
         <FairValue currency="EUR">6300000.00</FairValue>
         <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
-        <ValuationMethod>Multiples</ValuationMethod>
+        <ValuationMethod>multiples</ValuationMethod>
+        <ValuationNote>8x ARR, peer multiples less 25 %</ValuationNote>
       </Holding>
       <Holding status="unrealised">
         <Name>Nordwerk Robotics</Name>
@@ -177,7 +179,7 @@
         <Cost currency="EUR">3600000.00</Cost>
         <FairValue currency="EUR">3600000.00</FairValue>
         <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
-        <ValuationMethod>Cost</ValuationMethod>
+        <ValuationMethod>cost</ValuationMethod>
       </Holding>
       <Holding status="partially_realised">
         <Name>Havbris</Name>
@@ -186,11 +188,14 @@
         <Stage>Series A</Stage>
         <FirstInvestmentDate>2025-06-11</FirstInvestmentDate>
         <Ownership>0.064</Ownership>
-        <Cost currency="EUR">3500000.00</Cost>
+        <Cost currency="EUR">7000000.00</Cost>
         <FairValue currency="EUR">2400000.00</FairValue>
         <RealisedProceeds currency="EUR">4750000.00</RealisedProceeds>
-        <ValuationMethod>Last round</ValuationMethod>
-        <Description>Secondary sale of half the stake in Q3 2026</Description>
+        <RealisedCost currency="EUR">3500000.00</RealisedCost>
+        <ExitDate>2026-08-21</ExitDate>
+        <ExitType>secondary</ExitType>
+        <ValuationMethod>last_round</ValuationMethod>
+        <PeriodNote>Secondary sale of half the stake</PeriodNote>
       </Holding>
       <Holding status="written_off">
         <Name>Lumo Health</Name>
@@ -202,7 +207,10 @@
         <Cost currency="EUR">900000.00</Cost>
         <FairValue currency="EUR">0.00</FairValue>
         <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
-        <Description>Wound down in 2025; written off in full</Description>
+        <RealisedCost currency="EUR">900000.00</RealisedCost>
+        <ExitDate>2025-10-31</ExitDate>
+        <ExitType>write_off</ExitType>
+        <PeriodNote>Wound down; written off in full</PeriodNote>
       </Holding>
     </Holdings>
     <Documents>

@@ -63,6 +63,7 @@ export const MONEY_FIELDS = new Set([
   "carried_interest_accrued",
   "fair_value",
   "realised_proceeds",
+  "realised_cost",
 ]);
 
 /** Blocks whose currency JSON states once and XML states on each amount. */

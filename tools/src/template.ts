@@ -383,14 +383,21 @@ function sheetToReport(sheet: Sheet, r: SheetReader, defaults: TemplateDefaults)
       holdings.push({
         name,
         status: str(r.at(`C${row}`)),
-        country: str(r.at(`H${row}`))?.toUpperCase(),
-        sector: str(r.at(`I${row}`)),
-        first_investment_date: excelDate(r.at(`J${row}`)),
+        country: str(r.at(`K${row}`))?.toUpperCase(),
+        sector: str(r.at(`L${row}`)),
+        stage: str(r.at(`M${row}`)),
+        first_investment_date: excelDate(r.at(`N${row}`)) ?? undefined,
         ownership: ratio(r.at(`D${row}`)),
         cost: amount(r.at(`E${row}`)),
-        fair_value: amount(r.at(`F${row}`)),
-        realised_proceeds: amount(r.at(`G${row}`)),
-        valuation_method: str(r.at(`K${row}`)),
+        realised_cost: amount(r.at(`F${row}`)),
+        fair_value: amount(r.at(`G${row}`)),
+        realised_proceeds: amount(r.at(`H${row}`)),
+        exit_date: excelDate(r.at(`I${row}`)) ?? undefined,
+        exit_type: str(r.at(`J${row}`)),
+        valuation_method: str(r.at(`O${row}`)),
+        valuation_note: str(r.at(`P${row}`)),
+        profile: str(r.at(`Q${row}`)),
+        period_note: str(r.at(`R${row}`)),
       });
     }
   }

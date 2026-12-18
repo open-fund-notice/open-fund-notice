@@ -305,7 +305,7 @@ FEE_TYPES = [
 def build_report(ws, ex=None):
     """Fund report (OFN 0.2, proposed): label in B, value in C; the fee table has fixed rows."""
     ws.sheet_view.showGridLines = False
-    for col, w in zip("ABCDEFGHIJK", [4, 50, 20, 20, 20, 20, 46, 40, 22, 16, 18]):
+    for col, w in zip("ABCDEFGHIJKLMNOPQR", [4, 50, 20, 20, 20, 20, 46, 40, 16, 16, 12, 22, 14, 16, 16, 28, 40, 40]):
         ws.column_dimensions[col].width = w
     v = ex or {}
     row = [1]
@@ -420,15 +420,17 @@ def build_report(ws, ex=None):
 
     title("6. Holdings (one row per portfolio company; keep realised and written-off ones)")
     r = row[0]
-    for col, h in enumerate(["Company", "Status", "Ownership", "Cost", "Fair value", "Realised proceeds", "Country", "Sector", "First investment", "Valuation method"], 2):
+    for col, h in enumerate(["Company", "Status", "Ownership", "Cost (since inception)", "Realised cost", "Fair value", "Realised proceeds", "Exit date", "Exit type", "Country", "Sector", "Stage", "First investment", "Valuation method", "Valuation note", "Profile", "Note on the period"], 2):
         cc = ws.cell(row=r, column=col, value=h)
         cc.font, cc.fill = font(bold=True), HEAD_FILL
     row[0] += 1
     hfirst = row[0]
     status_dv = dv_list(["unrealised", "partially_realised", "realised", "written_off"])
     hold = v.get("holdings", [])
-    keys = ["name", "status", "ownership", "cost", "fair_value", "realised_proceeds", "country", "sector", "first_investment_date", "valuation_method"]
-    fmts = [None, None, "0.0%", AMT, AMT, AMT, None, None, DATE, None]
+    keys = ["name", "status", "ownership", "cost", "realised_cost", "fair_value", "realised_proceeds", "exit_date", "exit_type", "country", "sector", "stage", "first_investment_date", "valuation_method", "valuation_note", "profile", "period_note"]
+    fmts = [None, None, "0.0%", AMT, AMT, AMT, AMT, DATE, None, None, None, None, DATE, None, None, None, None]
+    exit_dv = dv_list(["trade_sale", "ipo", "secondary", "buyback", "write_off", "other"])
+    vm_dv = dv_list(["last_round", "safe_cap", "convertible", "cost", "secondary", "public_price", "multiples", "dcf", "nav", "other"])
     for i in range(20):
         r = row[0]
         hv = hold[i] if i < len(hold) else {}
@@ -439,13 +441,20 @@ def build_report(ws, ex=None):
                 cc.number_format = fmt
             if k == "status":
                 status_dv.add(cc)
+            if k == "exit_type":
+                exit_dv.add(cc)
+            if k == "valuation_method":
+                vm_dv.add(cc)
         row[0] += 1
     hlast = row[0] - 1
     r = row[0]
     ws.cell(row=r, column=2, value="Held at period end (unrealised and partially realised)").font = font(bold=True)
-    for col in "EF":
-        cc = ws.cell(row=r, column=" BCDEF".index(col) + 1, value=f'=SUMIFS({col}{hfirst}:{col}{hlast},C{hfirst}:C{hlast},"unrealised")+SUMIFS({col}{hfirst}:{col}{hlast},C{hfirst}:C{hlast},"partially_realised")')
-        cc.font, cc.number_format = font(bold=True), AMT
+    held = lambda col: f'SUMIFS({col}{hfirst}:{col}{hlast},C{hfirst}:C{hlast},"unrealised")+SUMIFS({col}{hfirst}:{col}{hlast},C{hfirst}:C{hlast},"partially_realised")'
+    ws.cell(row=r, column=4, value="cost still held").font = font(size=8, color="6B6B6B")
+    cc = ws.cell(row=r, column=5, value=f"={held('E')}-({held('F')})")
+    cc.font, cc.number_format = font(bold=True), AMT
+    cc = ws.cell(row=r, column=7, value=f"={held('G')}")
+    cc.font, cc.number_format = font(bold=True), AMT
     held_row = r
     row[0] += 2
 
@@ -471,8 +480,9 @@ def build_report(ws, ex=None):
     t, d_, rv = perf[("net", "tvpi")], perf[("net", "dpi")], perf[("net", "rvpi")]
     check("Net TVPI = DPI + RVPI", f'=IF(OR({t}="",{d_}="",{rv}=""),"n/a",IF(ABS({t}-{d_}-{rv})<=0.01,"OK","Check"))')
     check("Offsets, waivers, rebates not positive", f'=IF(COUNTIF(C{first + 1}:F{first + 3},">0")=0,"OK","Check")')
-    check("Held companies add up to investments at fair value", f'=IF(OR({fv_cell}="",F{held_row}=0),"n/a",IF(ABS(F{held_row}-{fv_cell})<0.005,"OK","Check"))')
-    check("Realised or written off: no fair value left", f'=IF(SUMPRODUCT(((C{hfirst}:C{hlast}="realised")+(C{hfirst}:C{hlast}="written_off"))*(F{hfirst}:F{hlast}<>0))=0,"OK","Check")')
+    check("Held companies add up to investments at fair value", f'=IF(OR({fv_cell}="",G{held_row}=0),"n/a",IF(ABS(G{held_row}-{fv_cell})<0.005,"OK","Check"))')
+    check("Realised or written off: no fair value left", f'=IF(SUMPRODUCT(((C{hfirst}:C{hlast}="realised")+(C{hfirst}:C{hlast}="written_off"))*(G{hfirst}:G{hlast}<>0))=0,"OK","Check")')
+    check("Realised cost not above cost", f'=IF(SUMPRODUCT((F{hfirst}:F{hlast}<>"")*(F{hfirst}:F{hlast}>E{hfirst}:E{hlast}))=0,"OK","Check")')
     check("Investor share not above fund amount", f'=IF(SUMPRODUCT((E{first}:E{last}<>"")*(ABS(E{first}:E{last})>ABS(C{first}:C{last})))=0,"OK","Check")')
     ws.freeze_panes = "A3"
     ws.sheet_view.zoomScale = 110
@@ -499,6 +509,19 @@ from datetime import date
 EX["issue_date"] = date(2026, 11, 16)
 EX["due_date"] = date(2026, 11, 30)
 build(wb.create_sheet("Example", 2), EX)
+import json as _json, os as _os
+from datetime import date as _date
+_q = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "examples", "quarterly-report.json")))
+HOLDINGS = []
+for _h in _q["report"]["holdings"]:
+    _r = {}
+    for _k, _v in _h.items():
+        if _k in ("cost", "realised_cost", "fair_value", "realised_proceeds", "ownership"):
+            _v = float(_v)
+        elif _k in ("exit_date", "first_investment_date"):
+            _v = _date.fromisoformat(_v)
+        _r[_k] = _v
+    HOLDINGS.append(_r)
 REX = {
     "report_id": "NLV2-QR-2026Q3-LP0147", "report_type": "quarterly", "issue_date": date(2026, 11, 30),
     "period_start": date(2026, 7, 1), "period_end": date(2026, 9, 30), "currency": "EUR",
@@ -521,13 +544,7 @@ REX = {
         "carried_interest.accrued_change": {"amount": 215000, "itd": 1180000, "lp": 4300, "lp_itd": 23600},
     },
     "carried_interest_accrued": 1180000,
-    "holdings": [
-        {"name": "Polarfeld", "status": "unrealised", "ownership": 0.142, "cost": 5200000, "fair_value": 9800000, "realised_proceeds": 0, "country": "DE", "sector": "Industrial software", "first_investment_date": date(2024, 3, 14), "valuation_method": "Last round"},
-        {"name": "Kvist Analytics", "status": "unrealised", "ownership": 0.118, "cost": 4100000, "fair_value": 6300000, "realised_proceeds": 0, "country": "SE", "sector": "Data infrastructure", "first_investment_date": date(2024, 9, 2), "valuation_method": "Multiples"},
-        {"name": "Nordwerk Robotics", "status": "unrealised", "ownership": 0.095, "cost": 3600000, "fair_value": 3600000, "realised_proceeds": 0, "country": "DE", "sector": "Robotics", "first_investment_date": date(2025, 2, 20), "valuation_method": "Cost"},
-        {"name": "Havbris", "status": "partially_realised", "ownership": 0.064, "cost": 3500000, "fair_value": 2400000, "realised_proceeds": 4750000, "country": "NO", "sector": "Climate technology", "first_investment_date": date(2025, 6, 11), "valuation_method": "Last round"},
-        {"name": "Lumo Health", "status": "written_off", "ownership": 0.081, "cost": 900000, "fair_value": 0, "realised_proceeds": 0, "country": "FI", "sector": "Digital health", "first_investment_date": date(2024, 5, 8)},
-    ],
+    "holdings": HOLDINGS,
     "facility_limit": 7500000, "outstanding": 2500000, "average_days_outstanding": 74,
     "documents": "Quarterly report Q3 2026 (PDF); Portfolio company overview Q3 2026",
 }

@@ -203,7 +203,7 @@ function ruleFindings(n: Notice): Finding[] {
       const at = `report.holdings[${i}]`;
       if (names.has(h.name)) err(`${at}.name`, `${h.name} appears twice; one entry per company`);
       names.add(h.name);
-      for (const f of ["cost", "fair_value", "realised_proceeds"] as const) {
+      for (const f of ["cost", "fair_value", "realised_proceeds", "realised_cost"] as const) {
         if (h[f] != null && micros(h[f] as string) < ZERO) err(`${at}.${f}`, "is not negative");
       }
       if (h.ownership != null && (micros(h.ownership) < ZERO || micros(h.ownership) > micros("1"))) {
@@ -212,13 +212,28 @@ function ruleFindings(n: Notice): Finding[] {
       if ((h.status === "realised" || h.status === "written_off") && h.fair_value != null && micros(h.fair_value) !== ZERO) {
         err(`${at}.fair_value`, `a ${h.status.replace("_", " ")} investment has no fair value left`);
       }
+      if (h.realised_cost != null && h.cost != null && micros(h.realised_cost as string) > micros(h.cost)) {
+        err(`${at}.realised_cost`, `${h.realised_cost} is more than the cost ${h.cost}`);
+      }
+      const gone = h.status === "realised" || h.status === "written_off";
+      if (gone && h.cost != null && h.realised_cost != null && h.realised_cost !== h.cost) {
+        out.push({ level: "warning", path: `${at}.realised_cost`, message: `a ${h.status.replace("_", " ")} investment has realised all its cost (${h.cost})` });
+      }
+      if (gone && h.exit_date == null) out.push({ level: "warning", path: `${at}.exit_date`, message: "no exit date for a company no longer held" });
+      if ((h.exit_type === "write_off") !== (h.status === "written_off") && h.exit_type != null) {
+        err(`${at}.exit_type`, `${h.exit_type} does not fit status ${h.status}`);
+      }
       if (h.status === "unrealised" || h.status === "partially_realised") held.push(h);
     });
     const ffh = r.fund_figures;
     for (const [field, key] of [["investments_at_fair_value", "fair_value"], ["investments_at_cost", "cost"]] as const) {
       const total = ffh?.[field];
       if (total == null || held.length === 0 || held.some((h) => h[key] == null)) continue;
-      const s2 = sum(held.map((h) => h[key] as string));
+      // Cost still held: cost minus the part already sold.
+      const s2 =
+        key === "cost"
+          ? sum(held.map((h) => h.cost as string)) - sum(held.map((h) => h.realised_cost as string | undefined))
+          : sum(held.map((h) => h[key] as string));
       if (s2 !== micros(total)) {
         out.push({ level: "warning", path: `report.fund_figures.${field}`, message: `${total} is not the sum of the held companies' ${key} (${fromMicros(s2)})` });
       }

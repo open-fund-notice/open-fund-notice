@@ -37,6 +37,9 @@ export type Holding = {
   cost?: string;
   fair_value?: string;
   realised_proceeds?: string;
+  realised_cost?: string;
+  exit_date?: string;
+  exit_type?: string;
   [k: string]: unknown;
 };
 
