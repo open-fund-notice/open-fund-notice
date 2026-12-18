@@ -1,0 +1,98 @@
+{
+  "ofn_version": "0.1",
+  "notice_id": "NLV2-CC-004-LP0147",
+  "kind": "capital_call",
+  "issue_date": "2026-11-16",
+  "ilpa_template": "2.0",
+  "language": "de",
+  "issuer": {
+    "name": "Nordlicht Capital Management GmbH",
+    "role": "manager",
+    "website": "https://example.com"
+  },
+  "fund": {
+    "name": "Nordlicht Ventures II",
+    "legal_name": "Nordlicht Ventures II GmbH & Co. KG",
+    "domicile": "DE",
+    "currency": "EUR",
+    "size": "120000000.00"
+  },
+  "investor": {
+    "investor_code": "LP-0147",
+    "name": "Muster Beteiligungs GmbH"
+  },
+  "commitment": {
+    "currency": "EUR",
+    "commitment": "1000000.00",
+    "called_to_date": "400000.00",
+    "uncalled_before": "700000.00",
+    "uncalled": "600000.00",
+    "distributed_to_date": "35000.00",
+    "recallable": "0.00",
+    "ownership": "0.00833333"
+  },
+  "cashflow": {
+    "direction": "investor_pays",
+    "currency": "EUR",
+    "net_amount": "100000.00",
+    "due_date": "2026-12-01",
+    "call_number": 4,
+    "components": [
+      {
+        "type": "call.investments",
+        "amount": "85000.00",
+        "fund_scope": "inside",
+        "unfunded_impact": "-85000.00",
+        "description": "Follow-on Alpha Robotics, new investment Beta Health",
+        "fund_amount": "10200000.00"
+      },
+      {
+        "type": "call.management_fees",
+        "amount": "12500.00",
+        "fund_scope": "inside",
+        "unfunded_impact": "-12500.00",
+        "description": "Management fee Q1 2027",
+        "fund_amount": "1500000.00"
+      },
+      {
+        "type": "call.partnership_expenses",
+        "amount": "2500.00",
+        "fund_scope": "inside",
+        "unfunded_impact": "-2500.00",
+        "description": "Audit and legal",
+        "fund_amount": "300000.00"
+      }
+    ],
+    "payment_instructions": {
+      "account_holder": "Nordlicht Ventures II GmbH & Co. KG",
+      "iban": "DE89370400440532013000",
+      "bic": "COBADEFFXXX",
+      "bank_name": "Example Bank",
+      "reference": "NLV2 CC4 LP-0147"
+    },
+    "methodology": "granular",
+    "fund_total": "12000000.00"
+  },
+  "contact": {
+    "name": "Investor Relations",
+    "email": "ir@example.com"
+  },
+  "supplemental": {
+    "management_fee_calculation": {
+      "note": "2.5% p.a. on commitment, half-yearly in advance (Q1 and Q2 2027)",
+      "rows": [
+        {
+          "label": "Commitment",
+          "amount": "1000000.00"
+        },
+        {
+          "label": "Fee for Q1 and Q2 2027 (2.5% / 2)",
+          "amount": "12500.00"
+        }
+      ]
+    },
+    "footnotes": [
+      "No outside-fund transactions in this notice."
+    ]
+  }
+}

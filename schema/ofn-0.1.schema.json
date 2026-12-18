@@ -1,0 +1,736 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ofn:schema:0.1",
+  "title": "Open Fund Notice 0.1 (draft)",
+  "description": "Machine-readable data for fund notices sent from a fund (GP / manager / administrator) to an investor (LP): capital calls, distributions, netted notices and capital account statements. Working title; draft for discussion.",
+  "type": "object",
+  "required": [
+    "ofn_version",
+    "notice_id",
+    "kind",
+    "issue_date",
+    "issuer",
+    "fund",
+    "investor"
+  ],
+  "properties": {
+    "ofn_version": {
+      "const": "0.1"
+    },
+    "notice_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique per issuer. A corrected notice gets a new notice_id and points to the old one in replaces_notice_id."
+    },
+    "replaces_notice_id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "capital_call",
+        "distribution",
+        "netted",
+        "capital_account_statement"
+      ]
+    },
+    "issue_date": {
+      "$ref": "#/$defs/date"
+    },
+    "language": {
+      "type": "string",
+      "description": "BCP 47 language of free-text fields, e.g. de, en."
+    },
+    "issuer": {
+      "$ref": "#/$defs/issuer"
+    },
+    "fund": {
+      "$ref": "#/$defs/fund"
+    },
+    "investor": {
+      "$ref": "#/$defs/investor"
+    },
+    "commitment": {
+      "$ref": "#/$defs/commitment"
+    },
+    "cashflow": {
+      "$ref": "#/$defs/cashflow"
+    },
+    "statement": {
+      "$ref": "#/$defs/statement"
+    },
+    "contact": {
+      "$ref": "#/$defs/contact"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "supplemental": {
+      "$ref": "#/$defs/supplemental"
+    },
+    "ilpa_template": {
+      "enum": [
+        "2.0"
+      ],
+      "description": "ILPA Capital Call & Distribution Template version the notice follows."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "capital_call",
+              "distribution",
+              "netted"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "cashflow",
+          "commitment"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "capital_call"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "cashflow": {
+            "required": [
+              "payment_instructions"
+            ],
+            "properties": {
+              "direction": {
+                "const": "investor_pays"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "distribution"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "cashflow": {
+            "properties": {
+              "direction": {
+                "const": "fund_pays"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "capital_account_statement"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "statement"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,6})?$",
+      "description": "Decimal as string to avoid rounding, e.g. \"125000.00\"."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217."
+    },
+    "lei": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{18}[0-9]{2}$"
+    },
+    "issuer": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "manager",
+            "general_partner",
+            "administrator",
+            "portal"
+          ]
+        },
+        "lei": {
+          "$ref": "#/$defs/lei"
+        },
+        "website": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "fund": {
+      "type": "object",
+      "required": [
+        "name",
+        "currency"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "legal_name": {
+          "type": "string"
+        },
+        "vehicle": {
+          "type": "string",
+          "description": "Feeder or parallel vehicle the investor is in, if not the main fund."
+        },
+        "lei": {
+          "$ref": "#/$defs/lei"
+        },
+        "isin": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+        },
+        "domicile": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2."
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "size": {
+          "$ref": "#/$defs/amount",
+          "description": "ILPA Fund-level 'Fund size': total commitments of the fund, in fund.currency."
+        },
+        "called_to_date": {
+          "$ref": "#/$defs/amount",
+          "description": "Invest Europe: cumulative capital called from all investors since inception, after this notice, in fund.currency."
+        },
+        "distributed_to_date": {
+          "$ref": "#/$defs/amount",
+          "description": "Invest Europe: cumulative distributions to all investors since inception, after this notice, in fund.currency."
+        },
+        "recallable_distributed_to_date": {
+          "$ref": "#/$defs/amount",
+          "description": "Invest Europe: part of fund.distributed_to_date that is recallable."
+        }
+      },
+      "additionalProperties": false
+    },
+    "investor": {
+      "type": "object",
+      "required": [
+        "investor_code",
+        "name"
+      ],
+      "properties": {
+        "investor_code": {
+          "type": "string",
+          "description": "The fund's own id for this investor. The main matching key on the investor side."
+        },
+        "name": {
+          "type": "string"
+        },
+        "lei": {
+          "$ref": "#/$defs/lei"
+        }
+      },
+      "additionalProperties": false
+    },
+    "commitment": {
+      "type": "object",
+      "description": "Investor-level totals after this notice, in the stated currency.",
+      "required": [
+        "currency",
+        "commitment"
+      ],
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "commitment": {
+          "$ref": "#/$defs/amount"
+        },
+        "called_to_date": {
+          "$ref": "#/$defs/amount"
+        },
+        "uncalled": {
+          "$ref": "#/$defs/amount",
+          "description": "Unfunded commitment after this notice, gross of recallable distributions (ILPA): commitment - called_to_date + recallable."
+        },
+        "distributed_to_date": {
+          "$ref": "#/$defs/amount"
+        },
+        "recallable": {
+          "$ref": "#/$defs/amount",
+          "description": "Distributions that can be called again, included in uncalled."
+        },
+        "uncalled_before": {
+          "$ref": "#/$defs/amount",
+          "description": "Unfunded commitment before this notice."
+        },
+        "lp_share_of_fund_unfunded": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d{1,8})?$",
+          "description": "Optional (ILPA 'LP % of Total Fund Unfunded'), as a fraction."
+        },
+        "ownership": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d{1,8})?$",
+          "description": "LP ownership of the fund, as a fraction."
+        },
+        "recallable_distributed_to_date": {
+          "$ref": "#/$defs/amount",
+          "description": "Invest Europe: part of distributed_to_date that is recallable. Non-recallable = distributed_to_date minus this."
+        }
+      },
+      "additionalProperties": false
+    },
+    "component": {
+      "type": "object",
+      "description": "One transaction line. Types follow the transaction types of the ILPA Capital Call & Distribution Template (v2.0, 2025); see the mapping table in SPEC.md.",
+      "required": [
+        "type",
+        "amount",
+        "fund_scope",
+        "unfunded_impact"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "call.investments",
+            "call.management_fees",
+            "call.partnership_expenses",
+            "call.placement_agent_fees",
+            "call.working_capital",
+            "call.subscription_facility_costs",
+            "call.deemed_gp_contribution",
+            "call.subsequent_close_interest",
+            "call.total_amount",
+            "call.other",
+            "distribution.return_of_capital_cash",
+            "distribution.return_of_capital_stock",
+            "distribution.realised_gain_cash",
+            "distribution.realised_gain_stock",
+            "distribution.income",
+            "distribution.dividends",
+            "distribution.carry",
+            "distribution.clawback",
+            "distribution.nav_facility",
+            "distribution.subsequent_close_interest",
+            "distribution.tax_withheld",
+            "distribution.tax_refund",
+            "distribution.other",
+            "negative_contribution.excess_capital",
+            "negative_contribution.excess_capital_investments",
+            "negative_contribution.excess_capital_fees"
+          ],
+          "description": "Prefix gives the side: call.*, distribution.*, negative_contribution.*"
+        },
+        "amount": {
+          "$ref": "#/$defs/amount",
+          "description": "Positive, except a realised loss and tax withheld, which are negative."
+        },
+        "fund_scope": {
+          "enum": [
+            "inside",
+            "outside"
+          ],
+          "description": "ILPA 'Inside / Outside Fund': outside when the GP only passes money between LPs or third parties."
+        },
+        "unfunded_impact": {
+          "$ref": "#/$defs/amount",
+          "description": "ILPA 'Impact on Unfunded Commitment': change to the LP's unfunded commitment, e.g. -85000.00 for an investment call, +40000.00 for a recallable distribution, 0.00 for a call outside commitment."
+        },
+        "description": {
+          "type": "string",
+          "description": "Company or investment, expense covered, subscription facility repayment, recallable note, etc."
+        },
+        "fund_amount": {
+          "$ref": "#/$defs/amount",
+          "description": "ILPA 'Total Fund' amount for this transaction (inside-fund lines only), in the cashflow currency."
+        },
+        "securities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/security"
+          },
+          "description": "Invest Europe: details of an in-specie distribution (the *_stock types)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cashflow": {
+      "type": "object",
+      "required": [
+        "direction",
+        "currency",
+        "net_amount",
+        "due_date",
+        "components"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "investor_pays",
+            "fund_pays"
+          ]
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "net_amount": {
+          "$ref": "#/$defs/amount",
+          "description": "Amount that actually moves, always positive. direction says who pays."
+        },
+        "due_date": {
+          "$ref": "#/$defs/date",
+          "description": "Due date for calls, value date for distributions."
+        },
+        "call_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "distribution_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "fx": {
+          "type": "object",
+          "required": [
+            "currency",
+            "rate",
+            "amount"
+          ],
+          "properties": {
+            "currency": {
+              "$ref": "#/$defs/currency"
+            },
+            "rate": {
+              "$ref": "#/$defs/amount"
+            },
+            "amount": {
+              "$ref": "#/$defs/amount"
+            }
+          },
+          "additionalProperties": false
+        },
+        "payment_instructions": {
+          "$ref": "#/$defs/payment_instructions"
+        },
+        "paid_to_account_masked": {
+          "type": "string",
+          "description": "For distributions: the investor account the fund pays to, masked, e.g. DE89 **** 3000."
+        },
+        "fund_total": {
+          "$ref": "#/$defs/amount",
+          "description": "ILPA Fund-level total called / distributed with this notice (inside fund only), in the cashflow currency."
+        },
+        "methodology": {
+          "enum": [
+            "granular",
+            "gross_up"
+          ],
+          "description": "ILPA: granular when calls are itemised; gross_up uses call.total_amount."
+        },
+        "paid_to_bank_name": {
+          "type": "string",
+          "description": "For distributions (Invest Europe): the bank the distribution is paid to."
+        },
+        "consents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Invest Europe: LPAC or investor consents or waivers sought or granted under the LPA for this call or distribution."
+        }
+      },
+      "additionalProperties": false
+    },
+    "payment_instructions": {
+      "type": "object",
+      "required": [
+        "account_holder",
+        "reference"
+      ],
+      "properties": {
+        "account_holder": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"
+        },
+        "bic": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{8}([A-Z0-9]{3})?$"
+        },
+        "account_number": {
+          "type": "string",
+          "description": "Non-IBAN accounts."
+        },
+        "routing_number": {
+          "type": "string",
+          "description": "e.g. ABA / sort code."
+        },
+        "bank_name": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Payment reference the fund needs to match the payment."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "iban"
+          ]
+        },
+        {
+          "required": [
+            "account_number"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "statement": {
+      "type": "object",
+      "description": "Capital account of this investor for one period, in fund currency.",
+      "required": [
+        "period_start",
+        "period_end",
+        "currency",
+        "opening_balance",
+        "closing_balance"
+      ],
+      "properties": {
+        "period_start": {
+          "$ref": "#/$defs/date"
+        },
+        "period_end": {
+          "$ref": "#/$defs/date"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "opening_balance": {
+          "$ref": "#/$defs/amount"
+        },
+        "contributions": {
+          "$ref": "#/$defs/amount"
+        },
+        "distributions": {
+          "$ref": "#/$defs/amount"
+        },
+        "management_fees": {
+          "$ref": "#/$defs/amount"
+        },
+        "fund_expenses": {
+          "$ref": "#/$defs/amount"
+        },
+        "realised_gains": {
+          "$ref": "#/$defs/amount"
+        },
+        "unrealised_gains": {
+          "$ref": "#/$defs/amount"
+        },
+        "income": {
+          "$ref": "#/$defs/amount"
+        },
+        "carried_interest": {
+          "$ref": "#/$defs/amount"
+        },
+        "other": {
+          "$ref": "#/$defs/amount"
+        },
+        "closing_balance": {
+          "$ref": "#/$defs/amount",
+          "description": "Investor NAV at period_end."
+        },
+        "valuation_status": {
+          "enum": [
+            "final",
+            "preliminary",
+            "estimate"
+          ]
+        },
+        "metrics": {
+          "type": "object",
+          "description": "Investor-level, net of fees and carry.",
+          "properties": {
+            "tvpi": {
+              "$ref": "#/$defs/amount"
+            },
+            "dpi": {
+              "$ref": "#/$defs/amount"
+            },
+            "rvpi": {
+              "$ref": "#/$defs/amount"
+            },
+            "irr": {
+              "$ref": "#/$defs/amount",
+              "description": "As a fraction, e.g. 0.124 for 12.4 %."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "calculation": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "amount"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "amount": {
+                "$ref": "#/$defs/amount"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "supplemental": {
+      "type": "object",
+      "description": "ILPA 'Supplemental Calculations' (optional, free form) and footnotes. Amounts in the cashflow currency.",
+      "properties": {
+        "management_fee_calculation": {
+          "$ref": "#/$defs/calculation"
+        },
+        "waterfall_calculation": {
+          "$ref": "#/$defs/calculation"
+        },
+        "clawback": {
+          "$ref": "#/$defs/calculation"
+        },
+        "prior_period_reconciliation": {
+          "$ref": "#/$defs/calculation"
+        },
+        "footnotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "ILPA footnotes: deviations from the template, excluded outside-fund transactions, changed formulas."
+        }
+      },
+      "additionalProperties": false
+    },
+    "security": {
+      "type": "object",
+      "required": [
+        "instrument",
+        "quantity"
+      ],
+      "properties": {
+        "instrument": {
+          "type": "string",
+          "description": "Name of the instrument."
+        },
+        "isin": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+        },
+        "ticker": {
+          "type": "string"
+        },
+        "quantity": {
+          "$ref": "#/$defs/amount",
+          "description": "Number of shares or units."
+        },
+        "cost": {
+          "$ref": "#/$defs/amount",
+          "description": "Historical cost of the shares distributed to this investor."
+        },
+        "value": {
+          "$ref": "#/$defs/amount",
+          "description": "Value at distribution, in the cashflow currency."
+        },
+        "valuation_basis": {
+          "type": "string",
+          "description": "Basis of value, e.g. closing price on the distribution date."
+        },
+        "settlement": {
+          "type": "string",
+          "description": "Settlement details: depository, transfer date, account."
+        },
+        "restrictions": {
+          "type": "string",
+          "description": "Lock-ups or other restrictions on sale."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "ofn_version": "0.1",
+  "notice_id": "NLV2-DN-002-LP0147",
+  "kind": "distribution",
+  "issue_date": "2026-12-04",
+  "language": "de",
+  "issuer": {
+    "name": "Nordlicht Capital Management GmbH",
+    "role": "manager"
+  },
+  "fund": {
+    "name": "Nordlicht Ventures II",
+    "currency": "EUR",
+    "size": "120000000.00",
+    "called_to_date": "48000000.00",
+    "distributed_to_date": "11400000.00",
+    "recallable_distributed_to_date": "4800000.00"
+  },
+  "investor": {
+    "investor_code": "LP-0147",
+    "name": "Muster Beteiligungs GmbH"
+  },
+  "commitment": {
+    "currency": "EUR",
+    "commitment": "1000000.00",
+    "called_to_date": "400000.00",
+    "uncalled_before": "600000.00",
+    "uncalled": "640000.00",
+    "distributed_to_date": "95000.00",
+    "recallable": "40000.00",
+    "recallable_distributed_to_date": "40000.00"
+  },
+  "cashflow": {
+    "direction": "fund_pays",
+    "currency": "EUR",
+    "net_amount": "60000.00",
+    "due_date": "2026-12-10",
+    "distribution_number": 2,
+    "components": [
+      {
+        "type": "distribution.return_of_capital_cash",
+        "amount": "40000.00",
+        "fund_scope": "inside",
+        "unfunded_impact": "40000.00",
+        "description": "Exit Gamma Logistics (partial, trade sale, gross multiple 1.55x); recallable",
+        "fund_amount": "4800000.00"
+      },
+      {
+        "type": "distribution.realised_gain_cash",
+        "amount": "22000.00",
+        "fund_scope": "inside",
+        "unfunded_impact": "0.00",
+        "fund_amount": "2640000.00"
+      },
+      {
+        "type": "distribution.tax_withheld",
+        "amount": "-2000.00",
+        "fund_scope": "inside",
+        "unfunded_impact": "0.00"
+      }
+    ],
+    "paid_to_account_masked": "DE12 **** **** **** 4711",
+    "fund_total": "7440000.00",
+    "paid_to_bank_name": "Deutsche Bank AG",
+    "consents": [
+      "LPAC waived the 30-day recycling notice on 2026-11-20."
+    ]
+  }
+}

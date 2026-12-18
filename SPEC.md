@@ -1,0 +1,284 @@
+# Open Fund Notice 0.1 (draft)
+
+> Working title. Draft for discussion with first fund managers, not yet published.
+> Machine-readable data for fund notices, on the same principle as ZUGFeRD / Factur-X for invoices.
+
+## 1. Purpose
+
+Funds send their investors capital calls, distributions and capital account statements. Today these arrive as PDFs in very different layouts, from one-page notices to 150-page reports where the investor finds their own line by investor code. Every investor then types the same numbers into their own systems by hand.
+
+Open Fund Notice (OFN) defines a small, fixed set of data that travels **with** the PDF:
+
+- **The PDF stays.** People keep reading the document they know.
+- **The data is embedded** in the PDF as a file, or sent the same way over an API.
+- **The data is the same for every fund**, so software on the investor side can book it without reading the PDF.
+
+OFN does not replace reporting templates such as those from ILPA. It describes the same content in a form machines can read.
+
+## 2. Scope of version 0.1
+
+| `kind` | What it is | Required parts |
+|---|---|---|
+| `capital_call` | Investor pays into the fund | `commitment`, `cashflow` with `payment_instructions` |
+| `distribution` | Fund pays to the investor | `commitment`, `cashflow` |
+| `netted` | Call and distribution in one notice, only the net amount moves | `commitment`, `cashflow` |
+| `capital_account_statement` | The investor's capital account for one period | `statement` |
+
+Not in 0.1: fund-level reports (portfolio companies, fund NAV), K-1 / tax statements, transfers of interests, side letters. These are candidates for later versions.
+
+## 3. Data model
+
+The normative definition is the JSON Schema in [`schema/ofn-0.1.schema.json`](schema/ofn-0.1.schema.json). Summary:
+
+### 3.1 Header (all notices)
+
+| Field | Required | Notes |
+|---|---|---|
+| `ofn_version` | yes | `"0.1"` |
+| `notice_id` | yes | Unique per issuer. |
+| `ilpa_template` | no | `"2.0"` if the notice follows the ILPA Capital Call & Distribution Template v2.0 (see 3.6). |
+| `replaces_notice_id` | no | Set on a corrected notice; the investor side replaces the old one. |
+| `kind` | yes | See section 2. |
+| `issue_date` | yes | `YYYY-MM-DD` |
+| `issuer` | yes | Who sends it: manager, GP, administrator or portal. `name` required, `lei` recommended. |
+| `fund` | yes | `name` and `currency` required. `size` (total commitments), `vehicle` for feeder or parallel vehicles. `lei`/`isin` recommended. |
+| `investor` | yes | `investor_code` (the fund's own id for the investor) and `name`. **The investor code is the main matching key.** |
+
+### 3.1.1 Currencies
+
+**No amount without its currency.** In JSON every block that holds amounts states its `currency` (`commitment`, `cashflow`, `statement`); the lines inside a block share it. In XML every amount element carries a required `currency` attribute (ISO 4217), like `currencyID` in UBL and ZUGFeRD: `<NetAmount currency="EUR">20000.00</NetAmount>`. `fund.currency` is the fund's base currency and is never assumed for an amount. If the investor pays or receives in another currency, `fx` gives the rate and the converted amount.
+
+### 3.2 Commitment (calls, distributions, netted)
+
+Investor-level totals **after** this notice: `currency` and `commitment` (required), `called_to_date`, `uncalled`, `distributed_to_date`, `recallable`. Optional: `uncalled_before`, `recallable_distributed_to_date`, `ownership` and `lp_share_of_fund_unfunded` (both as fractions).
+
+Fund-level totals after this notice are optional on `fund`: `size`, `called_to_date`, `distributed_to_date`, `recallable_distributed_to_date`.
+
+As in the ILPA template, `uncalled` is gross of recallable distributions: `called_to_date` + `uncalled` = `commitment` + `recallable`.
+
+These let the investor side check its own records: if the totals don't match, something was missed.
+
+### 3.3 Cashflow (calls, distributions, netted)
+
+| Field | Notes |
+|---|---|
+| `direction` | `investor_pays` or `fund_pays`. |
+| `currency`, `net_amount` | The amount that actually moves. Always positive; `direction` says who pays. |
+| `due_date` | Due date for calls, value date for distributions. |
+| `call_number`, `distribution_number` | Running numbers, if the fund uses them. |
+| `components` | Transaction lines, see 3.3.1. |
+| `fx` | If the investor pays or receives in another currency. |
+| `payment_instructions` | Required for calls: `account_holder` (exactly as the bank account is held, for the payee-name check), `iban` without spaces with a valid check digit (ISO 13616) and `bic`, or `account_number` and `routing_number` outside IBAN countries, plus the payment `reference`. The amount to pay is `net_amount` in the cashflow's `currency`. |
+| `paid_to_account_masked`, `paid_to_bank_name` | For distributions: the investor account paid to, masked, and its bank. |
+| `consents` | LPAC or investor consents or waivers sought or granted under the LPA for this notice. |
+| `fund_total` | Optional: the whole call or distribution at fund level. |
+| `methodology` | `granular` (itemised calls) or `gross_up` (`call.total_amount`), as in ILPA. |
+
+#### 3.3.1 Transaction lines (ILPA-aligned)
+
+Each line has:
+
+| Field | Notes |
+|---|---|
+| `type` | One of the types below. The prefix says the side. |
+| `amount` | Positive; a realised loss and tax withheld are negative. |
+| `fund_scope` | `inside` or `outside` the fund (ILPA "Inside / Outside Fund"). `outside` when the GP only passes money between LPs or third parties, e.g. subsequent close interest. |
+| `unfunded_impact` | Change to the LP's unfunded commitment (ILPA "Impact on Unfunded Commitment"): negative for a call inside commitment, `0.00` for a call outside commitment, positive for a recallable distribution. |
+| `description` | Company or investment, expense covered, subscription facility repayment, recallable note. |
+| `securities` | For in-specie distributions (`*_stock` types): `instrument`, `isin` or `ticker`, `quantity`, `cost`, `value`, `valuation_basis`, `settlement`, `restrictions`. |
+
+The types follow the transaction types of the **ILPA Capital Call & Distribution Template v2.0 (2025)**, so a GP that already reports ILPA can fill them without new mapping. OFN uses its own short codes; the right column names the ILPA transaction type.
+
+| OFN `type` | ILPA transaction type |
+|---|---|
+| `call.investments` | Capital Call: Investments |
+| `call.management_fees` | Capital Call: Management Fees |
+| `call.partnership_expenses` | Capital Call: Partnership Expenses |
+| `call.placement_agent_fees` | Capital Call: Placement Agent Fees |
+| `call.working_capital` | Capital Call: Working Capital |
+| `call.subscription_facility_costs` | Capital Call: Fund-level Subscription Facility Fees/Interest |
+| `call.deemed_gp_contribution` | Capital Call: Deemed GP Contribution from LPs |
+| `call.subsequent_close_interest` | Capital Call: Subsequent Close Interest |
+| `call.total_amount` | Capital Call: Total Amount (with `fund_scope` for inside/outside) |
+| `call.other` | Capital Call: Other |
+| `distribution.return_of_capital_cash` | Distribution: Return of Capital - Cash |
+| `distribution.return_of_capital_stock` | Distribution: Return of Capital - Stock |
+| `distribution.realised_gain_cash` | Distribution: Realized Gain / (Loss) - Cash |
+| `distribution.realised_gain_stock` | Distribution: Realized Gain / (Loss) - Stock |
+| `distribution.income` | Distribution: Income |
+| `distribution.dividends` | Distribution: Dividends |
+| `distribution.carry` | Distribution: Carry |
+| `distribution.clawback` | Distribution: Clawback |
+| `distribution.nav_facility` | Distribution: From NAV-Based Facility |
+| `distribution.subsequent_close_interest` | Distribution: Subsequent Close Interest |
+| `distribution.tax_withheld` | Distribution: Tax Withheld (negative) |
+| `distribution.tax_refund` | Distribution: Refund of Tax Withheld |
+| `distribution.other` | Distribution: Other |
+| `negative_contribution.excess_capital` | Negative Contribution: Return of Excess Capital Called |
+| `negative_contribution.excess_capital_investments` | Negative Contribution: Return of Excess Capital Called - Investments |
+| `negative_contribution.excess_capital_fees` | Negative Contribution: Return of Excess Capital Called - Management Fees/Partnership Expenses |
+
+As in ILPA, there is no separate "recallable distribution" type and no "inside / outside commitment" type: both follow from `unfunded_impact`, with a note in `description`. A GP that itemises calls uses the granular `call.*` types and `call.working_capital` for anything not yet allocated; a GP that can't itemise uses `call.total_amount`.
+
+Rules:
+- The `call.*` lines minus all other lines equal `net_amount`, with the sign given by `direction`.
+- `uncalled_before` + the sum of `unfunded_impact` = `uncalled`.
+
+ILPA type names are referenced for mapping only; the ILPA template and its workbook remain ILPA's. ILPA: [Capital Call & Distribution Template Guidance (2025)](https://ilpa.org/wp-content/uploads/2025/09/ILPA-Suggested-Guidance-2025-Final.pdf).
+
+### 3.4 Statement (capital account statements)
+
+One period of the investor's capital account in fund currency: `opening_balance`, the movements, `closing_balance` (investor NAV at `period_end`) and `valuation_status` (`final`, `preliminary`, `estimate`).
+
+**Movements are signed by their effect on the balance**: contributions and gains are positive, distributions, fees, expenses and carried interest are negative. Then `opening_balance` + all movements = `closing_balance`.
+
+Optional `metrics` at investor level, net of fees and carry: `tvpi`, `dpi`, `rvpi`, `irr` (as a fraction, `0.112` = 11.2 %).
+
+### 3.5 Conventions
+
+- Amounts are **decimal strings** (`"125000.00"`), never floating point numbers.
+- Currencies ISO 4217, countries ISO 3166-1 alpha-2, dates ISO 8601 (`YYYY-MM-DD`).
+- Free text is in the language given in `language`.
+- Unknown fields are not allowed in 0.1. Extensions go through the next version, so every reader can rely on the same fields.
+
+### 3.6 Alignment with the ILPA template
+
+A notice with `ilpa_template: "2.0"` carries everything the ILPA Capital Call & Distribution Template (v2.0, 2025) asks for. In addition it carries what ILPA leaves in the cover letter: due date, payment instructions and reference. Section by section:
+
+| ILPA section | ILPA field | OFN field |
+|---|---|---|
+| 1. Fund-level information | Fund / vehicle name | `fund.name`, `fund.vehicle` |
+| | Fund size | `fund.size` |
+| | Currency | `fund.currency`, `cashflow.currency` |
+| | Total amount called / distributed with this notice | `cashflow.fund_total` |
+| 2. LP-level information | Investor name | `investor.name` (+ `investor.investor_code`) |
+| | Commitment | `commitment.commitment` |
+| | Ownership % | `commitment.ownership` |
+| | LP % of total fund unfunded (optional) | `commitment.lp_share_of_fund_unfunded` |
+| | Unfunded commitment reconciliation | `commitment.uncalled_before` + sum of `unfunded_impact` = `commitment.uncalled` |
+| | Subtotals inside / outside fund | Computed: sum of `amount` per `fund_scope` |
+| | LP total net amount called / (distributed) | `cashflow.net_amount` with `direction` |
+| | Inception-to-date figures | `commitment.called_to_date`, `commitment.distributed_to_date`, `commitment.recallable` |
+| 3. Transactions table | Transaction type | `component.type` (see 3.3.1) |
+| | Description | `component.description` |
+| | Inside / outside fund | `component.fund_scope` |
+| | Total fund amount | `component.fund_amount` |
+| | LP amount | `component.amount` |
+| | Impact on unfunded commitment | `component.unfunded_impact` |
+| | Granular or gross-up | `cashflow.methodology` |
+| 4. Supplemental calculations | Management fee, waterfall / carry, clawback, reconciliation to prior notice | `supplemental.*` (free note plus label/amount rows) |
+| Footnotes | Deviations, excluded outside-fund transactions | `supplemental.footnotes` |
+| Not in ILPA (cover letter) | Due date, bank details, reference | `cashflow.due_date`, `cashflow.payment_instructions` |
+
+Rules on top of 3.3.1:
+- `fund_amount` covers inside-fund lines only. Their sum equals `fund_total` (ILPA: total fund amounts never include outside-fund transactions).
+- Outside-fund lines are only included in the notice of the investor concerned.
+
+An Excel template with the same layout, for funds that fill notices by hand, is in [`templates/`](templates/).
+
+### 3.7 Alignment with the Invest Europe Investor Reporting Guidelines
+
+The [Invest Europe Investor Reporting Guidelines](https://www.investeurope.eu/investor-reporting-guidelines/) (2024 revision, section "Capital Calls and Distributions") list what European funds should put in a notice. Unlike ILPA, they include the payment instructions. They define content, not a file format. Every item has a field:
+
+**Capital call notice**
+
+| Invest Europe item | OFN field |
+|---|---|
+| Due date | `cashflow.due_date` |
+| Amount drawn down, investor and fund level | `cashflow.net_amount`, `cashflow.fund_total` |
+| Investor's total commitment | `commitment.commitment` |
+| Total commitment of the fund | `fund.size` |
+| Percentage of commitment called to date | Computed: `commitment.called_to_date` / `commitment.commitment` |
+| Cumulative capital called since inception | `commitment.called_to_date` (investor), `fund.called_to_date` (fund) |
+| Remaining unfunded commitment | `commitment.uncalled` |
+| Payment instructions | `cashflow.payment_instructions` |
+| Reason for the call, with its components | `components` with `type` and `description` |
+| LPAC or investor consents and waivers | `cashflow.consents` |
+
+**Distribution notice**
+
+| Invest Europe item | OFN field |
+|---|---|
+| Payment date | `cashflow.due_date` |
+| Amount distributed, investor and fund level, recallable part disclosed | `cashflow.net_amount`, `cashflow.fund_total`; recallable lines have a positive `unfunded_impact` |
+| Investor's total commitment / fund's total commitment | `commitment.commitment` / `fund.size` |
+| Remaining unfunded commitment | `commitment.uncalled` |
+| Cumulative distributions, investor and fund level, recallable and non-recallable | `commitment.distributed_to_date`, `commitment.recallable_distributed_to_date`, `fund.distributed_to_date`, `fund.recallable_distributed_to_date` |
+| Bank account the distribution is paid to | `cashflow.paid_to_account_masked`, `cashflow.paid_to_bank_name` |
+| Analysis: return of cost, capital gain, interest, dividend | `distribution.return_of_capital_*`, `distribution.realised_gain_*`, `distribution.income`, `distribution.dividends` |
+| Amounts withheld for fees, carried interest and expenses | `call.management_fees`, `call.partnership_expenses` (netted notice) and `distribution.carry` lines |
+| Withholding tax deducted | `distribution.tax_withheld` |
+| In-specie: instrument, ticker, shares, cost, value and basis, settlement, restrictions | `component.securities` |
+
+Also from the guidelines:
+- A call and a distribution in one notice show the gross amounts, not only the net. OFN always does: the lines are gross, `net_amount` is what moves.
+- The cover note on use of funds (company acquired, investment thesis, total financing) or on an exit (route, escrows, gross multiple and IRR) goes in `component.description` and `notes`. It stays free text, because GPs may restrict it for commercial reasons.
+
+A notice that fills the fields above meets the Invest Europe list; with `ilpa_template: "2.0"` and the fields in 3.6 it meets both.
+
+## 4. Two serialisations, one model
+
+- **JSON**: exactly the schema. Used for the API.
+- **XML**: the same model with element names in PascalCase, namespace `urn:ofn:notice:0.1`. Used inside the PDF. See [`examples/capital-call.xml`](examples/capital-call.xml).
+
+An XSD for the XML form follows once the field list is agreed.
+
+## 5. Delivery
+
+OFN does not prescribe a channel. The data sits in the PDF or in the API response, so it works on whatever channel the fund already uses. **Funds that do not send PDFs by e-mail keep their portal.** In order of how much control the fund keeps:
+
+| Route | What the fund does | Control |
+|---|---|---|
+| **Portal download** | Nothing new; the PDF in the portal has the data embedded. The investor downloads it as today. | Unchanged |
+| **Portal API, pulled by the investor** | The portal issues a read-only, revocable token per investor. The investor's software fetches new notices itself. | High: per investor, revocable, logged |
+| **Notification + pull** | The portal sends its usual "new document available" mail without attachment; the investor's software then fetches via the API. | High |
+| **Push to the investor** | Fund or portal sends the notice to an endpoint the investor names. | High |
+| **E-mail attachment** | Only if the fund already sends notices this way. | As today |
+
+### 5.1 Embedded in the PDF
+
+Following the ZUGFeRD / Factur-X principle:
+
+1. The notice is a **PDF/A-3** file.
+2. The data is attached as an embedded file named **`ofn-notice.xml`** (or `ofn-notice.json`), with `AFRelationship` = `Alternative`, because the data represents the same content as the visible page.
+3. The XMP metadata names the OFN version, so software can see it without opening the attachment.
+
+The PDF then goes out the way it does today, as a portal download or by e-mail. Nothing changes for the person reading it. (A printed letter loses the data, so it doesn't count as delivery.)
+
+### 5.2 API (optional)
+
+For funds and portals that prefer direct delivery, the same JSON is sent:
+
+- **Push**: the fund or portal sends `POST` with the notice JSON to an endpoint the investor gives them, authenticated with a token or mTLS. The PDF goes along as a link or as a separate file.
+- **Pull**: the investor's software fetches new notices from the portal with `GET …/notices?since=<timestamp>`.
+
+The exact API (paths, auth, acknowledgement) is open for 0.2, ideally agreed with one portal vendor.
+
+## 6. Authenticity
+
+Capital calls contain bank details. Fake calls with changed bank details are a known fraud pattern. OFN treats a notice like an incoming invoice:
+
+1. **Known bank account (required on the investor side).** Software compares `payment_instructions` with the fund's confirmed account. A new or changed account stops the payment until it is confirmed through a known channel. Payments are always released by a person.
+2. **Known sender.** Notices are accepted from the fund's portal or API, or by e-mail only from verified sender addresses of the fund.
+3. **Exact account holder.** `account_holder` is the exact legal name, so the bank's payee-name check for SEPA transfers matches.
+4. **Optional signature.** An issuer may sign the PDF/A-3 (PAdES). Not required in 0.1.
+
+Over the API, authenticity comes from the authenticated connection.
+
+## 7. Versioning
+
+- `ofn_version` in every notice. Minor versions add optional fields only; investor software reading 0.x must accept later 0.y notices and ignore fields it doesn't know.
+- Note: section 3.5 forbids unknown fields **within one version**; the rule above applies across versions.
+- Breaking changes only with 1.0.
+
+## 8. Open questions for 0.2
+
+1. Fund-level data (portfolio companies, fund NAV) as an optional second file, or out of scope?
+2. Tax data (German "Steuerliche Ergebnismitteilung", K-1) as its own `kind`?
+3. API: push or pull first? Which portal vendor would pilot it?
+4. Identifiers: should `fund.lei` become required for regulated funds?
+5. Governance: who maintains the standard once several fund managers use it?
+
+## 9. License
+
+Proposed: specification and schema under **CC BY 4.0**, reference code under **Apache 2.0**. Anyone may implement OFN, with or without Zahlenwerk.

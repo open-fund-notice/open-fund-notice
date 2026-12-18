@@ -1,0 +1,48 @@
+{
+  "ofn_version": "0.1",
+  "notice_id": "NLV2-CAS-2026Q3-LP0147",
+  "kind": "capital_account_statement",
+  "issue_date": "2026-11-30",
+  "issuer": {
+    "name": "Nordlicht Fund Services S.à r.l.",
+    "role": "administrator"
+  },
+  "fund": {
+    "name": "Nordlicht Ventures II",
+    "currency": "EUR"
+  },
+  "investor": {
+    "investor_code": "LP-0147",
+    "name": "Muster Beteiligungs GmbH"
+  },
+  "commitment": {
+    "currency": "EUR",
+    "commitment": "1000000.00",
+    "called_to_date": "400000.00",
+    "uncalled": "640000.00",
+    "distributed_to_date": "95000.00",
+    "recallable": "40000.00"
+  },
+  "statement": {
+    "period_start": "2026-07-01",
+    "period_end": "2026-09-30",
+    "currency": "EUR",
+    "opening_balance": "380000.00",
+    "contributions": "100000.00",
+    "distributions": "-60000.00",
+    "management_fees": "-12500.00",
+    "fund_expenses": "-2500.00",
+    "realised_gains": "22000.00",
+    "unrealised_gains": "31000.00",
+    "income": "1500.00",
+    "carried_interest": "-4300.00",
+    "closing_balance": "455200.00",
+    "valuation_status": "final",
+    "metrics": {
+      "tvpi": "1.38",
+      "dpi": "0.24",
+      "rvpi": "1.14",
+      "irr": "0.112"
+    }
+  }
+}
