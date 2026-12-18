@@ -1,20 +1,20 @@
 # Open Fund Notice
 
-An open standard for machine-readable fund notices: capital calls, distributions and capital account statements as the familiar PDF, with the data embedded, like ZUGFeRD / Factur-X for invoices.
+An open standard for machine-readable fund notices and reports: capital calls, distributions, capital account statements and fund reports as the familiar PDF, with the data embedded, like ZUGFeRD / Factur-X for invoices.
 
 The data model follows the **ILPA Capital Call & Distribution Template (v2.0, 2025)** and the **Invest Europe Investor Reporting Guidelines**, and adds what both leave to the cover letter: due date, bank details and payment reference.
 
 Website: [openfundnotice.org](https://openfundnotice.org)
 
-Status: **draft 0.1**, with **0.2 proposed**: quarterly, semi-annual and annual fund reports (fund figures, performance, fees and carry along the ILPA Reporting and Performance Templates, portfolio holdings along Invest Europe). Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
+Version **1.0**: capital calls, distributions, netted notices, capital account statements, and quarterly, semi-annual and annual fund reports (fund figures, performance, fees and carry along the ILPA Reporting and Performance Templates, portfolio holdings along Invest Europe). Files written as 0.1 or 0.2 stay valid. Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
 
 | File | What |
 |---|---|
-| [SPEC.md](SPEC.md) | Specification 0.1, with the ILPA (3.6) and Invest Europe (3.7) mappings; fund reports proposed for 0.2 (3.8) |
-| [schema/ofn-0.1.schema.json](schema/ofn-0.1.schema.json) | JSON Schema 2020-12 (normative) |
-| [schema/ofn-0.2.schema.json](schema/ofn-0.2.schema.json) | Proposed 0.2: everything in 0.1 plus `fund_report` |
-| [examples/](examples/) | Capital call (JSON + XML), distribution, netted notice, capital account statement; quarterly report (JSON + XML) and annual report (0.2). Fictional data. |
-| [templates/ofn-notice-template.xlsx](templates/ofn-notice-template.xlsx) | Excel notice template in the ILPA sections plus payment details, with drop-downs, formulas, checks and a filled example; plus a fund report sheet (0.2). Own layout, not ILPA's workbook. Built by `build_template.py`. |
+| [SPEC.md](SPEC.md) | Specification 1.0, with the ILPA (3.6) and Invest Europe (3.7) mappings and fund reports (3.8) |
+| [schema/ofn-1.0.schema.json](schema/ofn-1.0.schema.json) | JSON Schema 2020-12 (normative); also accepts 0.1 and 0.2 files |
+| [schema/](schema/) `ofn-0.1`, `ofn-0.2` | Earlier versions, superseded by 1.0 |
+| [examples/](examples/) | Capital call (JSON + XML), distribution, netted notice, capital account statement; quarterly report (JSON + XML) and annual report. Fictional data. |
+| [templates/ofn-notice-template.xlsx](templates/ofn-notice-template.xlsx) | Excel notice template in the ILPA sections plus payment details, with drop-downs, formulas, checks and a filled example; plus a fund report sheet. Own layout, not ILPA's workbook. Built by `build_template.py`. |
 | [tools/](tools/) | Free tools: validate a notice, write the XML, embed it into an existing PDF without changing the page. TypeScript, runs in the browser and in Node. On the site as [/validator](https://www.openfundnotice.org/validator) and [/converter](https://www.openfundnotice.org/converter). |
 
 ## License

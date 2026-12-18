@@ -331,7 +331,7 @@ function ratio(v: CellValue | undefined): string | undefined {
 }
 
 /**
- * A "Report" sheet (OFN 0.2, proposed): a fund report. Labels in column B,
+ * A "Report" sheet: a fund report. Labels in column B,
  * values in C; the fee table has one fixed row per OFN type, the type code in
  * column H, amounts in C–F and the description in G. Empty rows are left out.
  */

@@ -1,16 +1,18 @@
 /**
- * Constants of Open Fund Notice 0.1 / 0.2 and a loose type for a notice.
+ * Constants of Open Fund Notice 1.0 and a loose type for a notice.
  *
- * The JSON Schema (schema/ofn-0.2.schema.json, which accepts 0.1 notices) is normative; the type here
+ * The JSON Schema (schema/ofn-1.0.schema.json, which also accepts 0.1 and 0.2 files) is normative; the type here
  * only names what this code reads. Amounts are decimal strings, never numbers.
  */
 
-/** Notices are written as 0.1, which every reader knows; fund reports need 0.2. */
-export const OFN_VERSION = "0.1";
-export const OFN_REPORT_VERSION = "0.2";
-export const KNOWN_VERSIONS = ["0.1", "0.2"] as const;
-/** The XML namespace names the first version and stays the same for all 0.x (SPEC 4). */
-export const OFN_XML_NAMESPACE = "urn:ofn:notice:0.1";
+/** Every file is written as 1.0. Files written as 0.1 (notices) and 0.2 (fund reports) are still read (SPEC 7). */
+export const OFN_VERSION = "1.0";
+export const OFN_REPORT_VERSION = "1.0";
+export const KNOWN_VERSIONS = ["1.0", "0.1", "0.2"] as const;
+/** The XML namespace names the major version and stays the same for all 1.x (SPEC 4). */
+export const OFN_XML_NAMESPACE = "urn:ofn:notice:1";
+/** Namespaces a reader accepts: 1.x, and 0.x from earlier files. */
+export const OFN_XML_NAMESPACES = ["urn:ofn:notice:1", "urn:ofn:notice:0.1"] as const;
 
 /** SPEC 5.1: the attachment names a reader looks for, in this order. */
 export const OFN_FILE_NAMES = ["ofn-notice.xml", "ofn-notice.json"] as const;

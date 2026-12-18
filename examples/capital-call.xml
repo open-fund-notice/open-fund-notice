@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Same data as capital-call.json. This is the file embedded in the PDF/A-3 as ofn-notice.xml.
-     Every amount carries its currency as an attribute, like currencyID in UBL / ZUGFeRD. -->
-<Notice xmlns="urn:ofn:notice:0.1" ofnVersion="0.1" ilpaTemplate="2.0">
+<Notice xmlns="urn:ofn:notice:1" ofnVersion="1.0" ilpaTemplate="2.0">
   <NoticeId>NLV2-CC-004-LP0147</NoticeId>
   <Kind>capital_call</Kind>
   <IssueDate>2026-11-16</IssueDate>
@@ -22,37 +20,36 @@
     <Name>Muster Beteiligungs GmbH</Name>
   </Investor>
   <Commitment>
-    <UncalledBefore currency="EUR">700000.00</UncalledBefore>
     <Commitment currency="EUR">1000000.00</Commitment>
     <CalledToDate currency="EUR">400000.00</CalledToDate>
     <Uncalled currency="EUR">600000.00</Uncalled>
     <DistributedToDate currency="EUR">35000.00</DistributedToDate>
     <Recallable currency="EUR">0.00</Recallable>
+    <UncalledBefore currency="EUR">700000.00</UncalledBefore>
     <Ownership>0.00833333</Ownership>
   </Commitment>
   <Cashflow direction="investor_pays" methodology="granular">
-    <FundTotal currency="EUR">12000000.00</FundTotal>
     <NetAmount currency="EUR">100000.00</NetAmount>
     <DueDate>2026-12-01</DueDate>
     <CallNumber>4</CallNumber>
     <Components>
       <Component type="call.investments" fundScope="inside">
         <Amount currency="EUR">85000.00</Amount>
-        <FundAmount currency="EUR">10200000.00</FundAmount>
         <UnfundedImpact currency="EUR">-85000.00</UnfundedImpact>
         <Description>Follow-on Alpha Robotics, new investment Beta Health</Description>
+        <FundAmount currency="EUR">10200000.00</FundAmount>
       </Component>
       <Component type="call.management_fees" fundScope="inside">
         <Amount currency="EUR">12500.00</Amount>
-        <FundAmount currency="EUR">1500000.00</FundAmount>
         <UnfundedImpact currency="EUR">-12500.00</UnfundedImpact>
         <Description>Management fee Q1 2027</Description>
+        <FundAmount currency="EUR">1500000.00</FundAmount>
       </Component>
       <Component type="call.partnership_expenses" fundScope="inside">
         <Amount currency="EUR">2500.00</Amount>
-        <FundAmount currency="EUR">300000.00</FundAmount>
         <UnfundedImpact currency="EUR">-2500.00</UnfundedImpact>
         <Description>Audit and legal</Description>
+        <FundAmount currency="EUR">300000.00</FundAmount>
       </Component>
     </Components>
     <PaymentInstructions>
@@ -62,7 +59,12 @@
       <BankName>Example Bank</BankName>
       <Reference>NLV2 CC4 LP-0147</Reference>
     </PaymentInstructions>
+    <FundTotal currency="EUR">12000000.00</FundTotal>
   </Cashflow>
+  <Contact>
+    <Name>Investor Relations</Name>
+    <Email>ir@example.com</Email>
+  </Contact>
   <Supplemental>
     <ManagementFeeCalculation>
       <Note>2.5% p.a. on commitment, half-yearly in advance (Q1 and Q2 2027)</Note>
@@ -71,8 +73,4 @@
     </ManagementFeeCalculation>
     <Footnote>No outside-fund transactions in this notice.</Footnote>
   </Supplemental>
-  <Contact>
-    <Name>Investor Relations</Name>
-    <Email>ir@example.com</Email>
-  </Contact>
 </Notice>

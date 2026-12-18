@@ -1,5 +1,5 @@
 import { XMLParser } from "fast-xml-parser";
-import { OFN_XML_NAMESPACE } from "./model";
+import { OFN_XML_NAMESPACE, OFN_XML_NAMESPACES } from "./model";
 
 /**
  * The XML serialisation of an Open Fund Notice, turned into the JSON model.
@@ -49,7 +49,7 @@ export const MONEY_FIELDS = new Set([
   "closing_balance",
   "cost",
   "value",
-  // 0.2 fund reports
+  // fund reports
   "unfunded",
   "nav",
   "nav_previous",
@@ -102,7 +102,7 @@ const parser = new XMLParser({
 type XNode = Record<string, unknown>;
 
 export function looksLikeOfnXml(xml: string): boolean {
-  return xml.includes(OFN_XML_NAMESPACE) && /<(\w+:)?Notice[\s>]/.test(xml);
+  return OFN_XML_NAMESPACES.some((ns) => xml.includes(ns)) && /<(\w+:)?Notice[\s>]/.test(xml);
 }
 
 /** PascalCase / camelCase to snake_case: `NoticeId` → `notice_id`, `IBAN` → `iban`. */
@@ -132,7 +132,7 @@ export function ofnXmlToJson(xml: string): { value: unknown; errors: string[] } 
   }
   // The parser drops namespace declarations, so read it off the start tag.
   const startTag = /<(?:[\w.-]+:)?Notice\b[^>]*>/.exec(xml)?.[0] ?? "";
-  if (!startTag.includes(`"${OFN_XML_NAMESPACE}"`) && !startTag.includes(`'${OFN_XML_NAMESPACE}'`)) {
+  if (!OFN_XML_NAMESPACES.some((ns) => startTag.includes(`"${ns}"`) || startTag.includes(`'${ns}'`))) {
     errors.push(`the <Notice> element is not in the namespace ${OFN_XML_NAMESPACE}`);
   }
   const value = convertElement(root, "", errors, true);

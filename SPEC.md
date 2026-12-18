@@ -1,8 +1,7 @@
-# Open Fund Notice 0.1 (draft), with 0.2 proposed
+# Open Fund Notice 1.0
 
-> Working title. Draft for discussion with first fund managers.
-> **0.2 (proposed)** adds the `fund_report` kind for quarterly, semi-annual and annual reports (sections 2 and 3.8). Everything else is 0.1 and unchanged; a 0.1 notice is a valid 0.2 notice.
-> Machine-readable data for fund notices, on the same principle as ZUGFeRD / Factur-X for invoices.
+> Machine-readable data for fund notices and reports, on the same principle as ZUGFeRD / Factur-X for invoices.
+> Version 1.0 covers capital calls, distributions, netted notices, capital account statements and fund reports. Files written as 0.1 or 0.2 remain valid and are read the same way (section 7).
 
 ## 1. Purpose
 
@@ -16,7 +15,7 @@ Open Fund Notice (OFN) defines a small, fixed set of data that travels **with** 
 
 OFN does not replace reporting templates such as those from ILPA. It describes the same content in a form machines can read.
 
-## 2. Scope of version 0.1
+## 2. Scope of version 1.0
 
 | `kind` | What it is | Required parts |
 |---|---|---|
@@ -24,24 +23,19 @@ OFN does not replace reporting templates such as those from ILPA. It describes t
 | `distribution` | Fund pays to the investor | `commitment`, `cashflow` |
 | `netted` | Call and distribution in one notice, only the net amount moves | `commitment`, `cashflow` |
 | `capital_account_statement` | The investor's capital account for one period | `statement` |
+| `fund_report` | Quarterly, semi-annual or annual report: fund figures, performance, fees and expenses, portfolio holdings; optionally this investor's capital account | `report` |
 
-Proposed for 0.2:
-
-| `kind` | What it is | Required parts |
-|---|---|---|
-| `fund_report` | Quarterly, semi-annual or annual report: fund figures, performance, fees and expenses, portfolio holdings; optionally this investor's capital account | `report`; `ofn_version` `"0.2"` |
-
-Not in 0.2: full financial statements, K-1 / tax statements, transfers of interests, side letters. Candidates for later versions.
+Not in 1.0: full financial statements, K-1 / tax statements, transfers of interests, side letters. Candidates for later versions.
 
 ## 3. Data model
 
-The normative definition is the JSON Schema in [`schema/ofn-0.1.schema.json`](schema/ofn-0.1.schema.json); the proposed [`schema/ofn-0.2.schema.json`](schema/ofn-0.2.schema.json) accepts everything 0.1 does plus `fund_report`. Summary:
+The normative definition is the JSON Schema in [`schema/ofn-1.0.schema.json`](schema/ofn-1.0.schema.json). It also accepts files written as 0.1 or 0.2. Summary:
 
 ### 3.1 Header (all notices)
 
 | Field | Required | Notes |
 |---|---|---|
-| `ofn_version` | yes | `"0.1"`; `"0.2"` for a `fund_report` |
+| `ofn_version` | yes | `"1.0"`. Readers also accept `"0.1"` (notices) and `"0.2"` (fund reports) from earlier files. |
 | `notice_id` | yes | Unique per issuer. |
 | `ilpa_template` | no | `"2.0"` if the notice follows the ILPA Capital Call & Distribution Template v2.0 (see 3.6). |
 | `replaces_notice_id` | no | Set on a corrected notice; the investor side replaces the old one. |
@@ -49,7 +43,7 @@ The normative definition is the JSON Schema in [`schema/ofn-0.1.schema.json`](sc
 | `issue_date` | yes | `YYYY-MM-DD` |
 | `issuer` | yes | Who sends it: manager, GP, administrator or portal. `name` required, `lei` recommended. |
 | `fund` | yes | `name` and `currency` required. `size` (total commitments), `vehicle` for feeder or parallel vehicles. `lei`/`isin` recommended. |
-| `investor` | yes (0.2: not for a fund-level `fund_report`) | `investor_code` (the fund's own id for the investor) and `name`. **The investor code is the main matching key.** |
+| `investor` | yes (not for a fund-level `fund_report`) | `investor_code` (the fund's own id for the investor) and `name`. **The investor code is the main matching key.** |
 
 ### 3.1.1 Currencies
 
@@ -146,7 +140,7 @@ Optional `metrics` at investor level, net of fees and carry: `tvpi`, `dpi`, `rvp
 - Amounts are **decimal strings** (`"125000.00"`), never floating point numbers.
 - Currencies ISO 4217, countries ISO 3166-1 alpha-2, dates ISO 8601 (`YYYY-MM-DD`).
 - Free text is in the language given in `language`.
-- Unknown fields are not allowed in 0.1. Extensions go through the next version, so every reader can rely on the same fields.
+- Unknown fields are not allowed. Extensions go through the next version, so every reader can rely on the same fields.
 
 ### 3.6 Alignment with the ILPA template
 
@@ -223,7 +217,7 @@ Also from the guidelines:
 
 A notice that fills the fields above meets the Invest Europe list; with `ilpa_template: "2.0"` and the fields in 3.6 it meets both.
 
-### 3.8 Fund report (proposed for 0.2)
+### 3.8 Fund report
 
 A periodic report: what the fund is worth, how it performs and what it cost, for one period. The report PDF stays as it is (often 30 to 80 pages); the data covers the figures an investor books or monitors and the schedule of investments, not the narrative.
 
@@ -316,14 +310,14 @@ Rules:
 | | Valuation policy and status | `valuation_basis`, `valuation_status` |
 | | Portfolio: company, country, sector, stage, date of first investment, stake, cost, fair value, proceeds, valuation method, exits | `holdings` |
 
-The categories are OFN's own, grouped like the ILPA Reporting Template. Before 0.2 is final they get checked line by line against the ILPA workbook, with a mapping column as in 3.3.1. ILPA's templates and workbooks remain ILPA's.
+The categories are OFN's own, grouped like the ILPA Reporting Template. A line-by-line mapping to the ILPA workbook, with a mapping column as in 3.3.1, can follow in a 1.x version. ILPA's templates and workbooks remain ILPA's.
 
 An Excel sheet for reports is in [`templates/`](templates/), next to the notice sheet.
 
 ## 4. Two serialisations, one model
 
 - **JSON**: exactly the schema. Used for the API.
-- **XML**: the same model with element names in PascalCase, namespace `urn:ofn:notice:0.1`. Used inside the PDF. See [`examples/capital-call.xml`](examples/capital-call.xml) and [`examples/quarterly-report.xml`](examples/quarterly-report.xml). The namespace names the first version and stays the same for all 0.x; the version is the `ofnVersion` attribute. A fund report uses the same root element and file name (`ofn-notice.xml`) as a notice.
+- **XML**: the same model with element names in PascalCase, namespace `urn:ofn:notice:1`. Used inside the PDF. See [`examples/capital-call.xml`](examples/capital-call.xml) and [`examples/quarterly-report.xml`](examples/quarterly-report.xml). The namespace names the major version and stays the same for all 1.x; the exact version is the `ofnVersion` attribute. Readers also accept the namespace `urn:ofn:notice:0.1` of files written as 0.1 or 0.2. A fund report uses the same root element and file name (`ofn-notice.xml`) as a notice.
 
 An XSD for the XML form follows once the field list is agreed.
 
@@ -356,7 +350,7 @@ For funds and portals that prefer direct delivery, the same JSON is sent:
 - **Push**: the fund or portal sends `POST` with the notice JSON to an endpoint the investor gives them, authenticated with a token or mTLS. The PDF goes along as a link or as a separate file.
 - **Pull**: the investor's software fetches new notices from the portal with `GET …/notices?since=<timestamp>`.
 
-The exact API (paths, auth, acknowledgement) is open for 0.2, ideally agreed with one portal vendor.
+1.0 fixes the payload, not the transport: paths, authentication and acknowledgement are up to the portal. A common API profile may follow in a 1.x version.
 
 ## 6. Authenticity
 
@@ -365,28 +359,31 @@ Capital calls contain bank details. Fake calls with changed bank details are a k
 1. **Known bank account (required on the investor side).** Software compares `payment_instructions` with the fund's confirmed account. A new or changed account stops the payment until it is confirmed through a known channel. Payments are always released by a person.
 2. **Known sender.** Notices are accepted from the fund's portal or API, or by e-mail only from verified sender addresses of the fund.
 3. **Exact account holder.** `account_holder` is the exact legal name, so the bank's payee-name check for SEPA transfers matches.
-4. **Optional signature.** An issuer may sign the PDF/A-3 (PAdES). Not required in 0.1.
+4. **Optional signature.** An issuer may sign the PDF/A-3 (PAdES). Not required in 1.0.
 
 Over the API, authenticity comes from the authenticated connection.
 
 ## 7. Versioning
 
-- `ofn_version` in every notice. Minor versions add optional fields only; investor software reading 0.x must accept later 0.y notices and ignore fields it doesn't know.
+- `ofn_version` in every notice. Minor versions (1.1, 1.2, …) add optional fields only; investor software reading 1.x must accept later 1.y notices and ignore fields it doesn't know.
 - Note: section 3.5 forbids unknown fields **within one version**; the rule above applies across versions.
-- Breaking changes only with 1.0.
+- Breaking changes only with a new major version, which also gets a new XML namespace.
+- Earlier files: 1.0 contains everything in 0.1 and 0.2 unchanged. A reader of 1.0 reads files written as 0.1 (notices) and 0.2 (fund reports) with the same rules.
 
-## 8. Open questions for 0.2
+## 8. Candidates for later versions
 
-1. Fund-level data: fund NAV, performance and fees are proposed as `fund_report` (3.8). Portfolio holdings are in 3.8 as a flat list per company; do LPs also need per-instrument detail (share classes, loans) or per-period movements (new investments, exits)?
-2. Fund reports: which LPs want the fee schedule per investor (`lp_amount`) and which only at fund level? Is one file per investor or one per fund the norm?
-3. Tax data (German "Steuerliche Ergebnismitteilung", K-1) as its own `kind`?
-4. API: push or pull first? Which portal vendor would pilot it?
-5. Identifiers: should `fund.lei` become required for regulated funds?
-6. Governance: who maintains the standard once several fund managers use it?
+Not in 1.0; proposals are welcome as issues on GitHub.
+
+1. **Holdings detail:** per-instrument detail (share classes, loans) and per-period movements (new investments, exits) next to the flat list per company in 3.8.
+2. **Tax data:** the German "Steuerliche Ergebnismitteilung" and K-1 as their own `kind`.
+3. **API profile:** common paths, authentication and acknowledgement for push and pull (5.2).
+4. **Identifiers:** `fund.lei` as required for regulated funds.
+5. **ILPA mapping:** a line-by-line mapping of the fund report categories to the ILPA Reporting Template workbook (3.8).
+6. **Governance:** Zahlenwerk maintains the standard for now; once several fund managers and readers use it, it moves to a neutral body.
 
 ## 9. License
 
-Proposed: specification and schema under **CC BY 4.0**, reference code under **Apache 2.0**. Anyone may implement OFN, with or without Zahlenwerk.
+Specification and schema under **CC BY 4.0**, reference code under **Apache 2.0**. Anyone may implement OFN, with or without Zahlenwerk.
 
 ## Appendix A. Identifiers and openfunds (informative)
 
@@ -405,6 +402,6 @@ Where an OFN field holds the same fact as an openfunds field, it takes the same 
 
 openfunds also has static fund-level fields for private-markets funds that OFN does not carry, because they describe the fund rather than a notice: OFST010264 Has Capital Commitment, OFST010265 Has Capital Calls, OFST010266 Capital Calls Frequency, OFST010290 Primary Investment Strategy of Private Markets Fund, OFST010295 Sub-Investment Strategy of Private Markets Fund, OFST160042 Is ELTIF. If a later OFN version adds a fund strategy, it should use the code list of OFST010290 / OFST010295 rather than define its own.
 
-This appendix adds no fields: every OFN field above already exists in the schema, and 0.1 does not allow unknown fields (3.5). The mapping is checked against openfunds field version 2.14.0 (24 September 2026).
+This appendix adds no fields: every OFN field above already exists in the schema, and OFN does not allow unknown fields (3.5). The mapping is checked against openfunds field version 2.14.0 (24 September 2026).
 
 openfunds field IDs and names are published by the openfunds association under [CC BY-ND 4.0](https://openfunds.org/about/licence/), source www.openfunds.org. OFN only refers to them and does not copy or change their definitions; the full definitions are in the [openfunds field list](https://openfunds.org/fieldmenu/fields/).

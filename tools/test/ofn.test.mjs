@@ -69,7 +69,7 @@ test("JSON → XML → JSON gives every example back", () => {
 
 test("the written XML matches the example's shape", () => {
   const xml = OFN.noticeToXml(example("capital-call.json"));
-  assert.match(xml, /<Notice xmlns="urn:ofn:notice:0.1" ofnVersion="0.1" ilpaTemplate="2.0">/);
+  assert.match(xml, /<Notice xmlns="urn:ofn:notice:1" ofnVersion="1.0" ilpaTemplate="2.0">/);
   assert.match(xml, /<Component type="call.investments" fundScope="inside">/);
   assert.match(xml, /<IBAN>DE89370400440532013000<\/IBAN>/);
   assert.match(xml, /<NetAmount currency="EUR">100000.00<\/NetAmount>/);
@@ -212,7 +212,7 @@ test("the filled template example becomes a valid notice", () => {
   assert.equal(cf.payment_instructions.iban, "DE89370400440532013000");
 });
 
-test("fund reports (0.2): rules on fee lines, periods and the capital account", () => {
+test("fund reports: rules on fee lines, periods and the capital account", () => {
   const q = example("quarterly-report.json");
   const bad = structuredClone(q);
   bad.report.fees_expenses[1].amount = "25000.00"; // an offset must be negative
@@ -247,21 +247,21 @@ test("fund reports (0.2): rules on fee lines, periods and the capital account", 
 
   const old = structuredClone(example("annual-report.json"));
   old.ofn_version = "0.1";
-  assert.equal(OFN.validateNotice(old).valid, false, "a fund report needs 0.2");
+  assert.equal(OFN.validateNotice(old).valid, false, "a fund report is not a 0.1 kind");
 
   const noInvestor = structuredClone(example("capital-call.json"));
   delete noInvestor.investor;
   assert.equal(OFN.validateNotice(noInvestor).valid, false, "only a fund report may leave out the investor");
 });
 
-test("a fund report embeds and reads back, XMP says fund_report 0.2", async () => {
+test("a fund report embeds and reads back, XMP says fund_report 1.0", async () => {
   const n = example("quarterly-report.json");
   const res = await OFN.embedNotice(fx("real-libreoffice.pdf"), n, { date: new Date("2026-12-18T00:00:00Z") });
   const back = await OFN.checkFile(res.bytes);
   assert.deepEqual(back.notice, n);
   const xmp = new TextDecoder("latin1").decode(res.bytes);
   assert.match(xmp, /<ofn:DocumentType>fund_report<\/ofn:DocumentType>/);
-  assert.match(xmp, /<ofn:Version>0\.2<\/ofn:Version>/);
+  assert.match(xmp, /<ofn:Version>1\.0<\/ofn:Version>/);
 });
 
 test("the template's report example becomes a valid fund report", () => {
@@ -270,9 +270,24 @@ test("the template's report example becomes a valid fund report", () => {
   assert.ok(ex, sheets.map((s) => s.sheet).join(", "));
   const v = OFN.validateNotice(ex.notice);
   assert.equal(v.valid, true, JSON.stringify(v.findings));
-  assert.equal(ex.notice.ofn_version, "0.2");
+  assert.equal(ex.notice.ofn_version, "1.0");
   assert.equal(ex.notice.report.fees_expenses.length, 6);
   assert.deepEqual(ex.notice.statement, undefined);
   assert.deepEqual(ex.notice.report.holdings, example("quarterly-report.json").report.holdings.map(({ legal_name, ...h }) => h));
   assert.equal(ex.notice.report.fund_figures.carried_interest_accrued, "1180000.00");
+});
+
+test("files written as 0.1 and 0.2 (namespace urn:ofn:notice:0.1) still read and validate", () => {
+  for (const [f, kind, version] of [["legacy-0.1-capital-call.xml", "capital_call", "0.1"], ["legacy-0.2-quarterly-report.xml", "fund_report", "0.2"]]) {
+    const xml = readFileSync(join(root, "tools/test/fixtures", f), "utf8");
+    assert.match(xml, /xmlns="urn:ofn:notice:0\.1"/);
+    const { value, errors } = OFN.ofnXmlToJson(xml);
+    assert.deepEqual(errors, [], f);
+    assert.equal(value.kind, kind);
+    assert.equal(value.ofn_version, version);
+    const v = OFN.validateNotice(value);
+    assert.equal(v.findings.filter((x) => x.level === "error").length, 0, `${f}: ${JSON.stringify(v.findings)}`);
+  }
+  const n = example("capital-call.json");
+  assert.equal(OFN.validateNotice({ ...n, ofn_version: "0.2" }).valid, false, "0.2 was only used for fund reports");
 });

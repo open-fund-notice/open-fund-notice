@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ofn:schema:0.1",
-  "title": "Open Fund Notice 0.1 (draft)",
-  "description": "Machine-readable data for fund notices sent from a fund (GP / manager / administrator) to an investor (LP): capital calls, distributions, netted notices and capital account statements. Working title; draft for discussion.",
+  "title": "Open Fund Notice 0.1 (superseded by 1.0)",
+  "description": "Machine-readable data for fund notices sent from a fund (GP / manager / administrator) to an investor (LP): capital calls, distributions, netted notices and capital account statements. Working title; draft for discussion. Superseded by ofn-1.0.schema.json, which accepts these files.",
   "type": "object",
   "required": [
     "ofn_version",

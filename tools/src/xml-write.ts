@@ -1,4 +1,4 @@
-import schema from "../../schema/ofn-0.2.schema.json";
+import schema from "../../schema/ofn-1.0.schema.json";
 import { OFN_XML_NAMESPACE, type Notice } from "./model";
 import { CURRENCY_BLOCKS, MONEY_FIELDS, REPEATED, WRAPPERS } from "./xml-read";
 

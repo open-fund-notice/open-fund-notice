@@ -58,7 +58,7 @@ rm.title = "Read me"
 rm.column_dimensions["A"].width = 3
 rm.column_dimensions["B"].width = 110
 lines = [
-    ("Open Fund Notice: notice template (ILPA-aligned), draft 0.1", font(size=14, bold=True)),
+    ("Open Fund Notice 1.0: notice template (ILPA-aligned)", font(size=14, bold=True)),
     ("", None),
     ("What this is", font(bold=True)),
     ("One sheet per capital call, distribution or netted notice, laid out in the four sections of the ILPA Capital Call & Distribution Template v2.0 (2025),", None),
@@ -77,7 +77,7 @@ lines = [
     ("6. The 'Checks' block at the bottom must show OK everywhere before the notice goes out.", None),
     ("", None),
     ("See the sheet 'Example' for a filled capital call (fictional data).", None),
-    ("Fund reports (proposed 0.2): fill the sheet 'Report' once per report; 'Report example' shows a filled quarterly report.", None),
+    ("Fund reports: fill the sheet 'Report' once per report; 'Report example' shows a filled quarterly report.", None),
     ("", None),
     ("Legend", font(bold=True)),
 ]
@@ -303,7 +303,7 @@ FEE_TYPES = [
 
 
 def build_report(ws, ex=None):
-    """Fund report (OFN 0.2, proposed): label in B, value in C; the fee table has fixed rows."""
+    """Fund report: label in B, value in C; the fee table has fixed rows."""
     ws.sheet_view.showGridLines = False
     for col, w in zip("ABCDEFGHIJKLMNOPQR", [4, 50, 20, 20, 20, 20, 46, 40, 16, 16, 12, 22, 14, 16, 16, 28, 40, 40]):
         ws.column_dimensions[col].width = w
@@ -344,7 +344,7 @@ def build_report(ws, ex=None):
         ws.add_data_validation(d)
         return d
 
-    c = ws.cell(row=row[0], column=2, value="Open Fund Notice: fund report (quarterly, semi-annual, annual), proposed 0.2")
+    c = ws.cell(row=row[0], column=2, value="Open Fund Notice 1.0: fund report (quarterly, semi-annual, annual)")
     c.font = font(size=14, bold=True)
     row[0] += 2
 

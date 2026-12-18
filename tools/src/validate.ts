@@ -1,6 +1,6 @@
 import Ajv2020 from "ajv/dist/2020";
 import type { ErrorObject } from "ajv";
-import schema from "../../schema/ofn-0.2.schema.json";
+import schema from "../../schema/ofn-1.0.schema.json";
 import { fromMicros, micros, sum, ZERO } from "./decimal";
 import { isValidIban } from "./iban";
 import type { Finding, Notice } from "./model";
