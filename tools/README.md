@@ -2,7 +2,7 @@
 
 Free tools for [Open Fund Notice](../SPEC.md): check a notice, write its XML, and embed the data into a notice PDF that already exists. The same code runs on [openfundnotice.org/validator](https://openfundnotice.org/validator) and [/converter](https://openfundnotice.org/converter), in the visitor's browser, and here in Node. No file is uploaded anywhere.
 
-Licence: Apache 2.0. Bundled packages and their licences: [site/tools/THIRD-PARTY.txt](../site/tools/THIRD-PARTY.txt).
+Licence: Apache 2.0. Bundled packages and their licences: [THIRD-PARTY.txt](https://www.openfundnotice.org/tools/THIRD-PARTY.txt) (written by `npm run build`).
 
 ## What it does
 
