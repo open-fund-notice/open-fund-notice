@@ -1,0 +1,84 @@
+{
+  "ofn_version": "0.2",
+  "notice_id": "NLV2-AR-2025",
+  "kind": "fund_report",
+  "issue_date": "2026-04-28",
+  "language": "en",
+  "issuer": {
+    "name": "Nordlicht Fund Services S.à r.l.",
+    "role": "administrator"
+  },
+  "fund": {
+    "name": "Nordlicht Ventures II",
+    "currency": "EUR",
+    "size": "50000000.00"
+  },
+  "report": {
+    "report_type": "annual",
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "currency": "EUR",
+    "audit_status": "audited",
+    "valuation_status": "final",
+    "valuation_basis": "IPEV Valuation Guidelines (2022)",
+    "fund_figures": {
+      "size": "50000000.00",
+      "called_to_date": "14000000.00",
+      "distributed_to_date": "1500000.00",
+      "recallable_distributed_to_date": "1000000.00",
+      "unfunded": "37000000.00",
+      "nav": "15200000.00",
+      "nav_previous": "9800000.00"
+    },
+    "performance": {
+      "as_of": "2025-12-31",
+      "net": {
+        "irr": "0.071",
+        "tvpi": "1.19",
+        "dpi": "0.11",
+        "rvpi": "1.09"
+      },
+      "gross": {
+        "irr": "0.124",
+        "tvpi": "1.31"
+      }
+    },
+    "fees_expenses": [
+      {
+        "type": "management_fees.gross",
+        "amount": "1000000.00",
+        "inception_to_date": "1500000.00"
+      },
+      {
+        "type": "management_fees.offsets",
+        "amount": "-50000.00",
+        "inception_to_date": "-50000.00"
+      },
+      {
+        "type": "partnership_expenses.accounting_audit_admin",
+        "amount": "220000.00",
+        "inception_to_date": "310000.00"
+      },
+      {
+        "type": "partnership_expenses.legal",
+        "amount": "150000.00",
+        "inception_to_date": "240000.00"
+      },
+      {
+        "type": "partnership_expenses.organisation",
+        "amount": "0.00",
+        "inception_to_date": "400000.00"
+      },
+      {
+        "type": "carried_interest.accrued_change",
+        "amount": "520000.00",
+        "inception_to_date": "650000.00"
+      }
+    ],
+    "documents": [
+      "Audited financial statements 2025",
+      "Annual report 2025 (PDF)"
+    ]
+  },
+  "notes": "Fund-level report, the same for every investor. Each investor's capital account follows in its own capital account statement."
+}

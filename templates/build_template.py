@@ -77,6 +77,7 @@ lines = [
     ("6. The 'Checks' block at the bottom must show OK everywhere before the notice goes out.", None),
     ("", None),
     ("See the sheet 'Example' for a filled capital call (fictional data).", None),
+    ("Fund reports (proposed 0.2): fill the sheet 'Report' once per report; 'Report example' shows a filled quarterly report.", None),
     ("", None),
     ("Legend", font(bold=True)),
 ]
@@ -277,6 +278,171 @@ def build(ws, ex=None):
     ws.sheet_view.zoomScale = 110
 
 
+
+FEE_TYPES = [
+    ("Management fees: gross", "management_fees.gross"),
+    ("Management fees: offsets (negative)", "management_fees.offsets"),
+    ("Management fees: waivers (negative)", "management_fees.waivers"),
+    ("Management fees: rebates (negative)", "management_fees.rebates"),
+    ("Partnership expenses: accounting, audit, administration", "partnership_expenses.accounting_audit_admin"),
+    ("Partnership expenses: legal", "partnership_expenses.legal"),
+    ("Partnership expenses: organisation", "partnership_expenses.organisation"),
+    ("Partnership expenses: subscription facility", "partnership_expenses.subscription_facility"),
+    ("Partnership expenses: broken deal", "partnership_expenses.broken_deal"),
+    ("Partnership expenses: insurance", "partnership_expenses.insurance"),
+    ("Partnership expenses: travel", "partnership_expenses.travel"),
+    ("Partnership expenses: regulatory and tax", "partnership_expenses.regulatory_tax"),
+    ("Partnership expenses: other", "partnership_expenses.other"),
+    ("Carried interest: change in accrual", "carried_interest.accrued_change"),
+    ("Carried interest: paid", "carried_interest.paid"),
+    ("Portfolio company fees: transaction", "portfolio_company_fees.transaction"),
+    ("Portfolio company fees: monitoring", "portfolio_company_fees.monitoring"),
+    ("Portfolio company fees: directors", "portfolio_company_fees.directors"),
+    ("Portfolio company fees: other", "portfolio_company_fees.other"),
+]
+
+
+def build_report(ws, ex=None):
+    """Fund report (OFN 0.2, proposed): label in B, value in C; the fee table has fixed rows."""
+    ws.sheet_view.showGridLines = False
+    for col, w in zip("ABCDEFGH", [4, 50, 20, 20, 20, 20, 46, 40]):
+        ws.column_dimensions[col].width = w
+    v = ex or {}
+    row = [1]
+
+    def title(text):
+        r = row[0]
+        ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=7)
+        c = ws.cell(row=r, column=2, value=text)
+        c.font, c.fill = font(bold=True, color="FFFFFF"), SEC_FILL
+        row[0] += 1
+
+    def field(label, key=None, fmt=None, note=None, dv=None, formula=None):
+        r = row[0]
+        ws.cell(row=r, column=2, value=label).font = font()
+        c = ws.cell(row=r, column=3)
+        if formula:
+            c.value, c.font = formula, font()
+        else:
+            c.value = v.get(key)
+            c.font, c.fill = INPUT_FONT, INPUT_FILL
+            if dv:
+                dv.add(c)
+        c.border = BOX
+        if fmt:
+            c.number_format = fmt
+        if note:
+            ws.cell(row=r, column=4, value=note).font = font(size=8, color="6B6B6B")
+        row[0] += 1
+        return f"$C${r}"
+
+    def gap():
+        row[0] += 1
+
+    def dv_list(items):
+        d = DataValidation(type="list", formula1='"' + ",".join(items) + '"', allow_blank=True)
+        ws.add_data_validation(d)
+        return d
+
+    c = ws.cell(row=row[0], column=2, value="Open Fund Notice: fund report (quarterly, semi-annual, annual), proposed 0.2")
+    c.font = font(size=14, bold=True)
+    row[0] += 2
+
+    title("1. Report")
+    field("Report ID", "report_id", note="Unique per sender, e.g. NLV2-QR-2026Q3")
+    field("Report type", "report_type", dv=dv_list(["quarterly", "semi_annual", "annual"]))
+    field("Issue date", "issue_date", DATE)
+    p_start = field("Period start", "period_start", DATE)
+    p_end = field("Period end", "period_end", DATE)
+    field("Reporting currency", "currency", note="ISO 4217, e.g. EUR")
+    field("Audit status", "audit_status", dv=dv_list(["audited", "reviewed", "unaudited"]))
+    field("Valuation status", "valuation_status", dv=dv_list(["final", "preliminary", "estimate"]))
+    field("Valuation basis", "valuation_basis", note="e.g. IPEV Valuation Guidelines (2022)")
+    field("Sender (issuer) name", "issuer_name")
+    field("Sender role", "issuer_role", dv=dv_list(["manager", "gp", "administrator", "portal"]))
+    field("Language", "language", note="de, en, ...")
+    gap()
+
+    title("2. Fund")
+    field("Fund name", "fund_name")
+    size = field("Fund size (total commitments)", "size", AMT)
+    called = field("Called to date", "called_to_date", AMT)
+    field("Distributed to date", "distributed_to_date", AMT)
+    recall = field("Of which recallable", "recallable_distributed_to_date", AMT)
+    unf = field("Unfunded", "unfunded", AMT, note="Commitments not yet called, gross of recallable distributions")
+    field("NAV at period end", "nav", AMT)
+    field("NAV at previous period end", "nav_previous", AMT)
+    field("Investments at cost", "investments_at_cost", AMT)
+    field("Investments at fair value", "investments_at_fair_value", AMT)
+    gap()
+
+    title("3. Investor (leave empty for a fund-level report that goes to all investors)")
+    field("Investor name", "investor_name")
+    field("Investor code", "investor_code", note="The fund's own id for the investor")
+    gap()
+
+    title("4. Performance since inception (rates as %, multiples as x)")
+    field("Performance as of", "as_of", DATE)
+    perf = {}
+    for grp, label in [("net", "Net"), ("gross", "Gross"), ("net_without_facility", "Net without subscription facility")]:
+        for m, fmt in [("irr", "0.0%"), ("tvpi", '0.00"x"'), ("dpi", '0.00"x"'), ("rvpi", '0.00"x"')]:
+            perf[(grp, m)] = field(f"{label} {m.upper()}", f"{grp}_{m}", fmt)
+    field("Methodology", "methodology")
+    gap()
+
+    title("5. Fees, expenses and carried interest (fund level and this investor)")
+    r = row[0]
+    for col, h in enumerate(["Line", "Fund, this period", "Fund, since inception", "Investor, this period", "Investor, since inception", "Description", "OFN type"], 2):
+        cc = ws.cell(row=r, column=col, value=h)
+        cc.font, cc.fill = font(bold=True), HEAD_FILL
+    row[0] += 1
+    first = row[0]
+    lines = v.get("fees", {})
+    for label, code in FEE_TYPES:
+        r = row[0]
+        ws.cell(row=r, column=2, value=label).font = font()
+        vals = lines.get(code, {})
+        for col, k in zip(range(3, 8), ["amount", "itd", "lp", "lp_itd", "desc"]):
+            cc = ws.cell(row=r, column=col, value=vals.get(k))
+            cc.font, cc.fill, cc.border = INPUT_FONT, INPUT_FILL, BOX
+            if col < 7:
+                cc.number_format = AMT
+        ws.cell(row=r, column=8, value=code).font = font(size=8, color="6B6B6B")
+        row[0] += 1
+    last = row[0] - 1
+    r = row[0]
+    ws.cell(row=r, column=2, value="Net management fee").font = font(bold=True)
+    for col in "CDEF":
+        cc = ws.cell(row=r, column=" BCDEF".index(col) + 1, value=f"=SUM({col}{first}:{col}{first + 3})")
+        cc.font, cc.number_format = font(bold=True), AMT
+    row[0] += 2
+
+    title("6. Subscription facility")
+    field("Facility limit", "facility_limit", AMT)
+    field("Outstanding at period end", "outstanding", AMT)
+    field("Average days outstanding", "average_days_outstanding", "0")
+    gap()
+
+    title("7. Documents and notes")
+    field("Documents (separate with ;)", "documents")
+    field("Notes", "notes")
+    gap()
+
+    title("Checks")
+    def check(label, formula):
+        rr = row[0]
+        ws.cell(row=rr, column=2, value=label).font = font()
+        ws.cell(row=rr, column=3, value=formula).font = font(bold=True)
+        row[0] += 1
+    check("Period start before period end", f'=IF(OR({p_start}="",{p_end}=""),"n/a",IF({p_start}<={p_end},"OK","Check"))')
+    check("Called + unfunded = size + recallable (or = size)", f'=IF(OR({size}="",{called}="",{unf}=""),"n/a",IF(OR(ABS({called}+{unf}-{size}-N({recall}))<0.005,ABS({called}+{unf}-{size})<0.005),"OK","Check"))')
+    t, d_, rv = perf[("net", "tvpi")], perf[("net", "dpi")], perf[("net", "rvpi")]
+    check("Net TVPI = DPI + RVPI", f'=IF(OR({t}="",{d_}="",{rv}=""),"n/a",IF(ABS({t}-{d_}-{rv})<=0.01,"OK","Check"))')
+    check("Offsets, waivers, rebates not positive", f'=IF(COUNTIF(C{first + 1}:F{first + 3},">0")=0,"OK","Check")')
+    check("Investor share not above fund amount", f'=IF(SUMPRODUCT((E{first}:E{last}<>"")*(ABS(E{first}:E{last})>ABS(C{first}:C{last})))=0,"OK","Check")')
+    ws.freeze_panes = "A3"
+    ws.sheet_view.zoomScale = 110
+
 build(wb.create_sheet("Notice", 1))
 EX = {
     "notice_id": "NV3-DN14-MBG", "kind": "capital_call", "issue_date": "2026-11-16", "due_date": "2026-11-30",
@@ -299,6 +465,32 @@ from datetime import date
 EX["issue_date"] = date(2026, 11, 16)
 EX["due_date"] = date(2026, 11, 30)
 build(wb.create_sheet("Example", 2), EX)
+REX = {
+    "report_id": "NLV2-QR-2026Q3-LP0147", "report_type": "quarterly", "issue_date": date(2026, 11, 30),
+    "period_start": date(2026, 7, 1), "period_end": date(2026, 9, 30), "currency": "EUR",
+    "audit_status": "unaudited", "valuation_status": "final", "valuation_basis": "IPEV Valuation Guidelines (2022)",
+    "issuer_name": "Nordlicht Fund Services S.à r.l.", "issuer_role": "administrator", "language": "en",
+    "fund_name": "Nordlicht Ventures II", "size": 50000000, "called_to_date": 20000000, "distributed_to_date": 4750000,
+    "recallable_distributed_to_date": 2000000, "unfunded": 32000000, "nav": 22760000, "nav_previous": 19000000,
+    "investments_at_cost": 16400000, "investments_at_fair_value": 22100000,
+    "investor_name": "Muster Beteiligungs GmbH", "investor_code": "LP-0147",
+    "as_of": date(2026, 9, 30),
+    "net_irr": 0.112, "net_tvpi": 1.38, "net_dpi": 0.24, "net_rvpi": 1.14,
+    "gross_irr": 0.168, "gross_tvpi": 1.52,
+    "net_without_facility_irr": 0.098, "net_without_facility_tvpi": 1.38, "net_without_facility_dpi": 0.24, "net_without_facility_rvpi": 1.14,
+    "fees": {
+        "management_fees.gross": {"amount": 650000, "itd": 5850000, "lp": 13000, "lp_itd": 117000, "desc": "2.0 % p.a. on commitments"},
+        "management_fees.offsets": {"amount": -25000, "itd": -75000, "lp": -500, "lp_itd": -1500, "desc": "100 % offset of monitoring fees"},
+        "partnership_expenses.accounting_audit_admin": {"amount": 60000, "itd": 480000, "lp": 1200, "lp_itd": 9600},
+        "partnership_expenses.legal": {"amount": 40000, "itd": 310000, "lp": 800, "lp_itd": 6200},
+        "partnership_expenses.subscription_facility": {"amount": 25000, "itd": 140000, "lp": 500, "lp_itd": 2800},
+        "carried_interest.accrued_change": {"amount": 215000, "itd": 1180000, "lp": 4300, "lp_itd": 23600},
+    },
+    "facility_limit": 7500000, "outstanding": 2500000, "average_days_outstanding": 74,
+    "documents": "Quarterly report Q3 2026 (PDF); Portfolio company overview Q3 2026",
+}
+build_report(wb.create_sheet("Report", 3))
+build_report(wb.create_sheet("Report example", 4), REX)
 wb.move_sheet("Transaction types", offset=1)
 wb.save(OUT)
 print("saved", OUT)

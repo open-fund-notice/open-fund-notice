@@ -1,6 +1,6 @@
 import Ajv2020 from "ajv/dist/2020";
 import type { ErrorObject } from "ajv";
-import schema from "../../schema/ofn-0.1.schema.json";
+import schema from "../../schema/ofn-0.2.schema.json";
 import { fromMicros, micros, sum, ZERO } from "./decimal";
 import { isValidIban } from "./iban";
 import type { Finding, Notice } from "./model";
@@ -51,7 +51,7 @@ function schemaFinding(e: ErrorObject): Finding | null {
     case "required":
       return { level: "error", path: at(String(p.missingProperty)), message: "is missing" };
     case "additionalProperties":
-      return { level: "error", path: at(String(p.additionalProperty)), message: "is not a field of Open Fund Notice 0.1" };
+      return { level: "error", path: at(String(p.additionalProperty)), message: "is not a field of Open Fund Notice" };
     case "enum":
       return { level: "error", path, message: `must be one of: ${(p.allowedValues as unknown[]).join(", ")}` };
     case "const":
@@ -95,6 +95,9 @@ function ruleFindings(n: Notice): Finding[] {
     ["cashflow.due_date", n.cashflow?.due_date],
     ["statement.period_start", n.statement?.period_start],
     ["statement.period_end", n.statement?.period_end],
+    ["report.period_start", n.report?.period_start],
+    ["report.period_end", n.report?.period_end],
+    ["report.performance.as_of", n.report?.performance?.as_of],
   ] as const) {
     if (value != null && !isRealDate(value)) err(path, `${value} is not a calendar date`);
   }
@@ -159,8 +162,62 @@ function ruleFindings(n: Notice): Finding[] {
       err("statement.period_end", "is before period_start");
     }
   }
+
+  // SPEC 3.8: fund reports.
+  const r = n.report;
+  if (r) {
+    if (isRealDate(r.period_start) && isRealDate(r.period_end) && r.period_start > r.period_end) {
+      err("report.period_end", "is before period_start");
+    }
+    if (s && s.period_end !== r.period_end) {
+      err("statement.period_end", `${s.period_end} is not the report's period end ${r.period_end}`);
+    }
+    if (s && s.currency !== r.currency) {
+      err("statement.currency", `${s.currency} is not the report currency ${r.currency}`);
+    }
+    const seen = new Set<string>();
+    (r.fees_expenses ?? []).forEach((l, i) => {
+      if (seen.has(l.type)) err(`report.fees_expenses[${i}].type`, `${l.type} appears twice; one line per type`);
+      seen.add(l.type);
+      const reducing = /\.(offsets|waivers|rebates)$/.test(l.type);
+      const fields = ["amount", "inception_to_date", "lp_amount", "lp_inception_to_date"] as const;
+      for (const f of fields) {
+        const v = l[f];
+        if (v == null) continue;
+        const m = micros(v);
+        if (reducing && m > ZERO) err(`report.fees_expenses[${i}].${f}`, `${l.type} reduces the fee, so it is negative`);
+        if (!reducing && m < ZERO && !l.type.startsWith("carried_interest.")) {
+          err(`report.fees_expenses[${i}].${f}`, "a charge is positive; offsets, waivers and rebates are their own negative lines");
+        }
+      }
+      if (l.lp_amount != null && abs(micros(l.lp_amount)) > abs(micros(l.amount))) {
+        err(`report.fees_expenses[${i}].lp_amount`, `the investor's share ${l.lp_amount} is more than the fund total ${l.amount}`);
+      }
+      if (l.inception_to_date != null && abs(micros(l.inception_to_date)) < abs(micros(l.amount))) {
+        err(`report.fees_expenses[${i}].inception_to_date`, `${l.inception_to_date} since inception is less than ${l.amount} this period`);
+      }
+    });
+    const ff = r.fund_figures;
+    if (ff?.size != null && n.fund.size != null && ff.size !== n.fund.size) {
+      err("report.fund_figures.size", `${ff.size} is not fund.size ${n.fund.size}`);
+    }
+    if (ff?.size != null && ff.called_to_date != null && ff.unfunded != null) {
+      // As for the investor (SPEC 3.2): called + unfunded = size + recallable.
+      const left = micros(ff.called_to_date) + micros(ff.unfunded);
+      const right = micros(ff.size) + (ff.recallable_distributed_to_date != null ? micros(ff.recallable_distributed_to_date) : ZERO);
+      if (left !== right && left !== micros(ff.size)) {
+        out.push({
+          level: "warning",
+          path: "report.fund_figures.unfunded",
+          message: `called_to_date ${ff.called_to_date} plus unfunded ${ff.unfunded} is neither the fund size nor the size plus recallable distributions`,
+        });
+      }
+    }
+  }
   return out;
 }
+
+const abs = (x: bigint) => (x < ZERO ? -x : x);
 
 /** What a reader would like to have but the standard does not require. */
 function hints(n: Notice): Finding[] {
@@ -168,7 +225,25 @@ function hints(n: Notice): Finding[] {
   const warn = (path: string, message: string) => out.push({ level: "warning", path, message });
   const pi = n.cashflow?.payment_instructions;
   if (pi?.iban && !pi.bic) warn("cashflow.payment_instructions.bic", "no BIC; SPEC 3.3 asks for IBAN and BIC");
-  if (n.kind !== "capital_account_statement" && n.commitment && n.commitment.uncalled == null) {
+  const r = n.report;
+  if (r) {
+    if (r.report_type === "annual" && !r.audit_status) warn("report.audit_status", "an annual report usually says whether its figures are audited");
+    if (!r.performance) warn("report.performance", "no performance; LPs read IRR and multiples from it (ILPA Performance Template)");
+    for (const [key, ret] of Object.entries(r.performance ?? {})) {
+      if (!ret || typeof ret !== "object") continue;
+      const { tvpi, dpi, rvpi } = ret as { tvpi?: string; dpi?: string; rvpi?: string };
+      if (tvpi != null && dpi != null && rvpi != null) {
+        const diff = abs(micros(dpi) + micros(rvpi) - micros(tvpi));
+        if (diff > micros("0.01")) warn(`report.performance.${key}.tvpi`, `${tvpi} is not dpi ${dpi} plus rvpi ${rvpi}`);
+      }
+      const irr = (ret as { irr?: string }).irr;
+      if (irr != null && (micros(irr) > micros("5") || micros(irr) < micros("-1"))) {
+        warn(`report.performance.${key}.irr`, `${irr} looks like a percentage; rates are fractions (0.112 = 11.2 %)`);
+      }
+    }
+    if (n.statement && !n.investor) warn("investor", "a report with a capital account names the investor it belongs to");
+  }
+  if (n.kind !== "capital_account_statement" && n.kind !== "fund_report" && n.commitment && n.commitment.uncalled == null) {
     warn("commitment.uncalled", "no unfunded commitment after this notice; investors reconcile against it");
   }
   if (n.cashflow && n.cashflow.currency !== n.commitment?.currency && !n.cashflow.fx) {

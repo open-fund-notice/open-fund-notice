@@ -1,11 +1,15 @@
 /**
- * Constants of Open Fund Notice 0.1 and a loose type for a notice.
+ * Constants of Open Fund Notice 0.1 / 0.2 and a loose type for a notice.
  *
- * The JSON Schema (schema/ofn-0.1.schema.json) is normative; the type here
+ * The JSON Schema (schema/ofn-0.2.schema.json, which accepts 0.1 notices) is normative; the type here
  * only names what this code reads. Amounts are decimal strings, never numbers.
  */
 
+/** Notices are written as 0.1, which every reader knows; fund reports need 0.2. */
 export const OFN_VERSION = "0.1";
+export const OFN_REPORT_VERSION = "0.2";
+export const KNOWN_VERSIONS = ["0.1", "0.2"] as const;
+/** The XML namespace names the first version and stays the same for all 0.x (SPEC 4). */
 export const OFN_XML_NAMESPACE = "urn:ofn:notice:0.1";
 
 /** SPEC 5.1: the attachment names a reader looks for, in this order. */
@@ -15,7 +19,30 @@ export const OFN_FILE_NAMES = ["ofn-notice.xml", "ofn-notice.json"] as const;
 export const OFN_XMP_NAMESPACE = "urn:ofn:pdfa:notice#";
 export const OFN_XMP_PREFIX = "ofn";
 
-export type Kind = "capital_call" | "distribution" | "netted" | "capital_account_statement";
+export type Kind = "capital_call" | "distribution" | "netted" | "capital_account_statement" | "fund_report";
+
+export type FeeLine = {
+  type: string;
+  amount: string;
+  inception_to_date?: string;
+  lp_amount?: string;
+  lp_inception_to_date?: string;
+  description?: string;
+};
+
+export type Returns = { irr?: string; tvpi?: string; dpi?: string; rvpi?: string };
+
+export type Report = {
+  report_type: "quarterly" | "semi_annual" | "annual";
+  period_start: string;
+  period_end: string;
+  currency: string;
+  audit_status?: "audited" | "reviewed" | "unaudited";
+  fund_figures?: Record<string, string>;
+  performance?: { as_of: string; net?: Returns; gross?: Returns; net_without_facility?: Returns; gross_without_facility?: Returns; methodology?: string };
+  fees_expenses?: FeeLine[];
+  [k: string]: unknown;
+};
 
 export type Component = {
   type: string;
@@ -36,7 +63,8 @@ export type Notice = {
   language?: string;
   issuer: { name: string; role?: string; lei?: string; website?: string };
   fund: { name: string; currency: string; [k: string]: unknown };
-  investor: { investor_code: string; name: string; lei?: string };
+  /** Optional only on a fund-level report that goes to all investors alike. */
+  investor?: { investor_code: string; name: string; lei?: string };
   commitment?: {
     currency: string;
     commitment: string;
@@ -76,6 +104,7 @@ export type Notice = {
     closing_balance: string;
     [k: string]: unknown;
   };
+  report?: Report;
   [k: string]: unknown;
 };
 

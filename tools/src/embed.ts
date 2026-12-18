@@ -141,7 +141,7 @@ export async function embedNotice(pdf: Uint8Array, notice: Notice, opts: EmbedOp
   } else if (pdfa.part === 1) {
     findings.push({ level: "warning", path: "pdf", message: "was PDF/A-1 and is now marked PDF/A-3. Check it once with veraPDF." });
   }
-  const xmp = withOfnXmp(oldXmp, { fileName, kind: notice.kind, markPdfA3: !!pdfa });
+  const xmp = withOfnXmp(oldXmp, { fileName, kind: notice.kind, version: notice.ofn_version, markPdfA3: !!pdfa });
   const xmpBytes = enc.encode(xmp);
   const metaRef = alloc();
   objects.push([metaRef, ctx.stream(xmpBytes, { Type: "Metadata", Subtype: "XML" })]);
@@ -281,7 +281,7 @@ const EXT_SCHEMA = `<rdf:li rdf:parseType="Resource">
       <pdfaSchema:prefix>${OFN_XMP_PREFIX}</pdfaSchema:prefix>
       <pdfaSchema:property><rdf:Seq>
        <rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentFileName</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>Name of the embedded Open Fund Notice data file</pdfaProperty:description></rdf:li>
-       <rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentType</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>Kind of notice: capital_call, distribution, netted or capital_account_statement</pdfaProperty:description></rdf:li>
+       <rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentType</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>Kind of notice: capital_call, distribution, netted, capital_account_statement or fund_report</pdfaProperty:description></rdf:li>
        <rdf:li rdf:parseType="Resource"><pdfaProperty:name>Version</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>Open Fund Notice version of the embedded data</pdfaProperty:description></rdf:li>
       </rdf:Seq></pdfaSchema:property>
      </rdf:li>`;
@@ -293,11 +293,11 @@ const EXT_NS =
  * The XMP packet with the OFN description, its PDF/A extension schema, and
  * (when asked) pdfaid:part 3. An earlier OFN description is replaced.
  */
-export function withOfnXmp(xmp: string | null, o: { fileName: string; kind: string; markPdfA3: boolean }): string {
+export function withOfnXmp(xmp: string | null, o: { fileName: string; kind: string; version?: string; markPdfA3: boolean }): string {
   const desc = `  <rdf:Description rdf:about="" xmlns:${OFN_XMP_PREFIX}="${OFN_XMP_NAMESPACE}">
    <${OFN_XMP_PREFIX}:DocumentFileName>${o.fileName}</${OFN_XMP_PREFIX}:DocumentFileName>
    <${OFN_XMP_PREFIX}:DocumentType>${o.kind}</${OFN_XMP_PREFIX}:DocumentType>
-   <${OFN_XMP_PREFIX}:Version>${OFN_VERSION}</${OFN_XMP_PREFIX}:Version>
+   <${OFN_XMP_PREFIX}:Version>${o.version ?? OFN_VERSION}</${OFN_XMP_PREFIX}:Version>
   </rdf:Description>`;
   if (!xmp || !/<\/rdf:RDF>/.test(xmp)) {
     return `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>

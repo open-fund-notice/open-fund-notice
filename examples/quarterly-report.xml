@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Notice xmlns="urn:ofn:notice:0.1" ofnVersion="0.2">
+  <NoticeId>NLV2-QR-2026Q3-LP0147</NoticeId>
+  <Kind>fund_report</Kind>
+  <IssueDate>2026-11-30</IssueDate>
+  <Language>en</Language>
+  <Issuer role="administrator">
+    <Name>Nordlicht Fund Services S.à r.l.</Name>
+  </Issuer>
+  <Fund>
+    <Name>Nordlicht Ventures II</Name>
+    <Currency>EUR</Currency>
+    <Size currency="EUR">50000000.00</Size>
+  </Fund>
+  <Investor>
+    <InvestorCode>LP-0147</InvestorCode>
+    <Name>Muster Beteiligungs GmbH</Name>
+  </Investor>
+  <Commitment>
+    <Commitment currency="EUR">1000000.00</Commitment>
+    <CalledToDate currency="EUR">400000.00</CalledToDate>
+    <Uncalled currency="EUR">640000.00</Uncalled>
+    <DistributedToDate currency="EUR">95000.00</DistributedToDate>
+    <Recallable currency="EUR">40000.00</Recallable>
+  </Commitment>
+  <Statement>
+    <PeriodStart>2026-07-01</PeriodStart>
+    <PeriodEnd>2026-09-30</PeriodEnd>
+    <OpeningBalance currency="EUR">380000.00</OpeningBalance>
+    <Contributions currency="EUR">100000.00</Contributions>
+    <Distributions currency="EUR">-60000.00</Distributions>
+    <ManagementFees currency="EUR">-12500.00</ManagementFees>
+    <FundExpenses currency="EUR">-2500.00</FundExpenses>
+    <RealisedGains currency="EUR">22000.00</RealisedGains>
+    <UnrealisedGains currency="EUR">31000.00</UnrealisedGains>
+    <Income currency="EUR">1500.00</Income>
+    <CarriedInterest currency="EUR">-4300.00</CarriedInterest>
+    <ClosingBalance currency="EUR">455200.00</ClosingBalance>
+    <ValuationStatus>final</ValuationStatus>
+    <Metrics>
+      <Tvpi>1.38</Tvpi>
+      <Dpi>0.24</Dpi>
+      <Rvpi>1.14</Rvpi>
+      <Irr>0.112</Irr>
+    </Metrics>
+  </Statement>
+  <Report reportType="quarterly">
+    <PeriodStart>2026-07-01</PeriodStart>
+    <PeriodEnd>2026-09-30</PeriodEnd>
+    <AuditStatus>unaudited</AuditStatus>
+    <ValuationStatus>final</ValuationStatus>
+    <ValuationBasis>IPEV Valuation Guidelines (2022)</ValuationBasis>
+    <FundFigures>
+      <Size currency="EUR">50000000.00</Size>
+      <CalledToDate currency="EUR">20000000.00</CalledToDate>
+      <DistributedToDate currency="EUR">4750000.00</DistributedToDate>
+      <RecallableDistributedToDate currency="EUR">2000000.00</RecallableDistributedToDate>
+      <Unfunded currency="EUR">32000000.00</Unfunded>
+      <Nav currency="EUR">22760000.00</Nav>
+      <NavPrevious currency="EUR">19000000.00</NavPrevious>
+      <InvestmentsAtCost currency="EUR">16400000.00</InvestmentsAtCost>
+      <InvestmentsAtFairValue currency="EUR">22100000.00</InvestmentsAtFairValue>
+    </FundFigures>
+    <Performance>
+      <AsOf>2026-09-30</AsOf>
+      <Net>
+        <Irr>0.112</Irr>
+        <Tvpi>1.38</Tvpi>
+        <Dpi>0.24</Dpi>
+        <Rvpi>1.14</Rvpi>
+      </Net>
+      <Gross>
+        <Irr>0.168</Irr>
+        <Tvpi>1.52</Tvpi>
+      </Gross>
+      <NetWithoutFacility>
+        <Irr>0.098</Irr>
+        <Tvpi>1.38</Tvpi>
+        <Dpi>0.24</Dpi>
+        <Rvpi>1.14</Rvpi>
+      </NetWithoutFacility>
+      <Methodology>Daily cash flows to and from LPs; NAV as the final value. Without facility: drawdowns of the subscription facility treated as capital called on the drawdown date.</Methodology>
+    </Performance>
+    <FeesExpenses>
+      <FeeLine type="management_fees.gross">
+        <Amount currency="EUR">650000.00</Amount>
+        <InceptionToDate currency="EUR">5850000.00</InceptionToDate>
+        <LpAmount currency="EUR">13000.00</LpAmount>
+        <LpInceptionToDate currency="EUR">117000.00</LpInceptionToDate>
+        <Description>2.0 % p.a. on commitments during the investment period</Description>
+      </FeeLine>
+      <FeeLine type="management_fees.offsets">
+        <Amount currency="EUR">-25000.00</Amount>
+        <InceptionToDate currency="EUR">-75000.00</InceptionToDate>
+        <LpAmount currency="EUR">-500.00</LpAmount>
+        <LpInceptionToDate currency="EUR">-1500.00</LpInceptionToDate>
+        <Description>100 % offset of monitoring fees</Description>
+      </FeeLine>
+      <FeeLine type="partnership_expenses.accounting_audit_admin">
+        <Amount currency="EUR">60000.00</Amount>
+        <InceptionToDate currency="EUR">480000.00</InceptionToDate>
+        <LpAmount currency="EUR">1200.00</LpAmount>
+        <LpInceptionToDate currency="EUR">9600.00</LpInceptionToDate>
+      </FeeLine>
+      <FeeLine type="partnership_expenses.legal">
+        <Amount currency="EUR">40000.00</Amount>
+        <InceptionToDate currency="EUR">310000.00</InceptionToDate>
+        <LpAmount currency="EUR">800.00</LpAmount>
+        <LpInceptionToDate currency="EUR">6200.00</LpInceptionToDate>
+      </FeeLine>
+      <FeeLine type="partnership_expenses.organisation">
+        <Amount currency="EUR">0.00</Amount>
+        <InceptionToDate currency="EUR">400000.00</InceptionToDate>
+        <LpAmount currency="EUR">0.00</LpAmount>
+        <LpInceptionToDate currency="EUR">8000.00</LpInceptionToDate>
+        <Description>Capped at 0.8 % of commitments</Description>
+      </FeeLine>
+      <FeeLine type="partnership_expenses.subscription_facility">
+        <Amount currency="EUR">25000.00</Amount>
+        <InceptionToDate currency="EUR">140000.00</InceptionToDate>
+        <LpAmount currency="EUR">500.00</LpAmount>
+        <LpInceptionToDate currency="EUR">2800.00</LpInceptionToDate>
+        <Description>Interest and commitment fee</Description>
+      </FeeLine>
+      <FeeLine type="carried_interest.accrued_change">
+        <Amount currency="EUR">215000.00</Amount>
+        <InceptionToDate currency="EUR">1180000.00</InceptionToDate>
+        <LpAmount currency="EUR">4300.00</LpAmount>
+        <LpInceptionToDate currency="EUR">23600.00</LpInceptionToDate>
+        <Description>Accrued, not paid; 20 % over an 8 % hurdle</Description>
+      </FeeLine>
+      <FeeLine type="portfolio_company_fees.monitoring">
+        <Amount currency="EUR">25000.00</Amount>
+        <InceptionToDate currency="EUR">75000.00</InceptionToDate>
+        <Description>Paid by Polarfeld GmbH to the manager; offset in full</Description>
+      </FeeLine>
+    </FeesExpenses>
+    <SubscriptionFacility>
+      <FacilityLimit currency="EUR">7500000.00</FacilityLimit>
+      <Outstanding currency="EUR">2500000.00</Outstanding>
+      <AverageDaysOutstanding>74</AverageDaysOutstanding>
+    </SubscriptionFacility>
+    <Documents>
+      <Document>Quarterly report Q3 2026 (PDF)</Document>
+      <Document>Portfolio company overview Q3 2026</Document>
+    </Documents>
+  </Report>
+</Notice>

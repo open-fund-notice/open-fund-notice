@@ -1,6 +1,7 @@
-# Open Fund Notice 0.1 (draft)
+# Open Fund Notice 0.1 (draft), with 0.2 proposed
 
-> Working title. Draft for discussion with first fund managers, not yet published.
+> Working title. Draft for discussion with first fund managers.
+> **0.2 (proposed)** adds the `fund_report` kind for quarterly, semi-annual and annual reports (sections 2 and 3.8). Everything else is 0.1 and unchanged; a 0.1 notice is a valid 0.2 notice.
 > Machine-readable data for fund notices, on the same principle as ZUGFeRD / Factur-X for invoices.
 
 ## 1. Purpose
@@ -24,17 +25,23 @@ OFN does not replace reporting templates such as those from ILPA. It describes t
 | `netted` | Call and distribution in one notice, only the net amount moves | `commitment`, `cashflow` |
 | `capital_account_statement` | The investor's capital account for one period | `statement` |
 
-Not in 0.1: fund-level reports (portfolio companies, fund NAV), K-1 / tax statements, transfers of interests, side letters. These are candidates for later versions.
+Proposed for 0.2:
+
+| `kind` | What it is | Required parts |
+|---|---|---|
+| `fund_report` | Quarterly, semi-annual or annual report: fund figures, performance, fees and expenses; optionally this investor's capital account | `report`; `ofn_version` `"0.2"` |
+
+Not in 0.2: portfolio holdings (per company), full financial statements, K-1 / tax statements, transfers of interests, side letters. Candidates for later versions.
 
 ## 3. Data model
 
-The normative definition is the JSON Schema in [`schema/ofn-0.1.schema.json`](schema/ofn-0.1.schema.json). Summary:
+The normative definition is the JSON Schema in [`schema/ofn-0.1.schema.json`](schema/ofn-0.1.schema.json); the proposed [`schema/ofn-0.2.schema.json`](schema/ofn-0.2.schema.json) accepts everything 0.1 does plus `fund_report`. Summary:
 
 ### 3.1 Header (all notices)
 
 | Field | Required | Notes |
 |---|---|---|
-| `ofn_version` | yes | `"0.1"` |
+| `ofn_version` | yes | `"0.1"`; `"0.2"` for a `fund_report` |
 | `notice_id` | yes | Unique per issuer. |
 | `ilpa_template` | no | `"2.0"` if the notice follows the ILPA Capital Call & Distribution Template v2.0 (see 3.6). |
 | `replaces_notice_id` | no | Set on a corrected notice; the investor side replaces the old one. |
@@ -42,7 +49,7 @@ The normative definition is the JSON Schema in [`schema/ofn-0.1.schema.json`](sc
 | `issue_date` | yes | `YYYY-MM-DD` |
 | `issuer` | yes | Who sends it: manager, GP, administrator or portal. `name` required, `lei` recommended. |
 | `fund` | yes | `name` and `currency` required. `size` (total commitments), `vehicle` for feeder or parallel vehicles. `lei`/`isin` recommended. |
-| `investor` | yes | `investor_code` (the fund's own id for the investor) and `name`. **The investor code is the main matching key.** |
+| `investor` | yes (0.2: not for a fund-level `fund_report`) | `investor_code` (the fund's own id for the investor) and `name`. **The investor code is the main matching key.** |
 
 ### 3.1.1 Currencies
 
@@ -216,10 +223,85 @@ Also from the guidelines:
 
 A notice that fills the fields above meets the Invest Europe list; with `ilpa_template: "2.0"` and the fields in 3.6 it meets both.
 
+### 3.8 Fund report (proposed for 0.2)
+
+A periodic report: what the fund is worth, how it performs and what it cost, for one period. The report PDF stays as it is (often 30 to 80 pages); the data covers the figures an investor books or monitors, not the narrative or the portfolio pages.
+
+A `fund_report` can go out two ways:
+- **Fund level, the same file for every investor:** no `investor`, only `report`. Each investor's own capital account then follows as a `capital_account_statement`.
+- **Per investor:** `investor`, `report`, plus that investor's `statement` (3.4) and optionally `commitment` (3.2) in the same file. `statement.period_end` equals `report.period_end`.
+
+**`report`**
+
+| Field | Notes |
+|---|---|
+| `report_type` | `quarterly`, `semi_annual` or `annual`. |
+| `period_start`, `period_end` | The period covered. Annual: the fiscal year. |
+| `currency` | Reporting currency; every amount in the report is in it (in XML on each amount, as everywhere). |
+| `audit_status` | `audited`, `reviewed` or `unaudited`. An annual report states it. |
+| `valuation_status`, `valuation_basis` | As in 3.4; basis as text, e.g. "IPEV Valuation Guidelines (2022)". |
+| `fund_figures` | Fund level at `period_end`: `size`, `called_to_date`, `distributed_to_date`, `recallable_distributed_to_date`, `unfunded`, `nav`, `nav_previous`, `investments_at_cost`, `investments_at_fair_value`. |
+| `performance` | Since inception, at `as_of`: `net` and `gross` returns, each with `irr`, `tvpi`, `dpi`, `rvpi`; the same `net_without_facility` and `gross_without_facility`; `methodology` as text. Rates as fractions (`0.112` = 11.2 %), multiples as is. Gross TVPI is the MOIC. |
+| `fees_expenses` | The fees, expenses and carried interest schedule, one line per type (below). |
+| `subscription_facility` | `facility_limit`, `outstanding` at `period_end`, `average_days_outstanding`. |
+| `documents` | Names of the full documents the data comes with (report PDF, audited financial statements). |
+
+**Fee lines.** Each line has `type`, `amount` (fund level, this period) and optionally `inception_to_date`, `lp_amount` and `lp_inception_to_date` (this investor's share), `description`. Charges are positive; offsets, waivers and rebates are their own negative lines, so the net management fee is the sum of the `management_fees.*` lines. Carried interest is the change in the accrual (may be negative) or what was paid.
+
+| OFN `type` | Meaning |
+|---|---|
+| `management_fees.gross` | Management fee charged, before offsets and waivers |
+| `management_fees.offsets` | Fee offsets, e.g. portfolio company fees credited against the fee (negative) |
+| `management_fees.waivers` | Fees waived, e.g. in exchange for a GP commitment (negative) |
+| `management_fees.rebates` | Fees rebated to investors (negative) |
+| `partnership_expenses.accounting_audit_admin` | Accounting, audit, fund administration |
+| `partnership_expenses.legal` | Legal |
+| `partnership_expenses.organisation` | Organisational / formation costs |
+| `partnership_expenses.subscription_facility` | Interest and fees of the subscription facility |
+| `partnership_expenses.broken_deal` | Costs of investments not completed |
+| `partnership_expenses.insurance` | Insurance |
+| `partnership_expenses.travel` | Travel |
+| `partnership_expenses.regulatory_tax` | Regulatory, tax compliance, filings |
+| `partnership_expenses.other` | Anything else, named in `description` |
+| `carried_interest.accrued_change` | Change in accrued carried interest in the period |
+| `carried_interest.paid` | Carried interest paid out to the GP |
+| `portfolio_company_fees.transaction` | Transaction fees paid by portfolio companies to the GP or its affiliates |
+| `portfolio_company_fees.monitoring` | Monitoring / advisory fees, same |
+| `portfolio_company_fees.directors` | Director fees, same |
+| `portfolio_company_fees.other` | Other fees from portfolio companies, same |
+
+Rules:
+- `period_start` is not after `period_end`; a `statement` in the same file ends on `report.period_end` and is in `report.currency`.
+- One line per `type`. Offsets, waivers and rebates are not positive; other charges (except carry) are not negative.
+- `lp_amount` is not more than `amount`; `inception_to_date` is not less than `amount`.
+- `fund_figures.size` equals `fund.size` if both are given. `called_to_date` + `unfunded` = `size` + `recallable_distributed_to_date` (as for the investor in 3.2); a report that keeps recallable amounts out of `unfunded` gets a warning, not an error.
+- `tvpi` = `dpi` + `rvpi` within 0.01 (a warning, because of rounding).
+
+**Alignment.** The fields follow the two ILPA templates in use since Q1 2026, and the Invest Europe guidelines:
+
+| Source | Section | OFN |
+|---|---|---|
+| ILPA Reporting Template (2025) | Capital account: opening, contributions, distributions, fees, expenses, gains, carry, closing | `statement` (3.4) |
+| | Management fees: gross, offsets, waivers, rebates | `management_fees.*` lines |
+| | Partnership expenses by category | `partnership_expenses.*` lines |
+| | Carried interest: accrued and paid | `carried_interest.*` lines |
+| | Fees and reimbursements paid by portfolio companies to the GP and related parties | `portfolio_company_fees.*` lines |
+| | Period, inception-to-date, LP share and total fund | `amount`, `inception_to_date`, `lp_amount`, `lp_inception_to_date` |
+| ILPA Performance Template (2025) | Gross and net IRR and multiples since inception | `performance.gross`, `performance.net` |
+| | With and without the subscription facility | `performance.net_without_facility`, `gross_without_facility`, `subscription_facility` |
+| Invest Europe Investor Reporting Guidelines | Fund overview: commitments, called, distributed, unfunded, NAV | `fund_figures` |
+| | Performance: IRR, TVPI, DPI, RVPI | `performance` |
+| | Fees, expenses and carried interest | `fees_expenses` |
+| | Valuation policy and status | `valuation_basis`, `valuation_status` |
+
+The categories are OFN's own, grouped like the ILPA Reporting Template. Before 0.2 is final they get checked line by line against the ILPA workbook, with a mapping column as in 3.3.1. ILPA's templates and workbooks remain ILPA's.
+
+An Excel sheet for reports is in [`templates/`](templates/), next to the notice sheet.
+
 ## 4. Two serialisations, one model
 
 - **JSON**: exactly the schema. Used for the API.
-- **XML**: the same model with element names in PascalCase, namespace `urn:ofn:notice:0.1`. Used inside the PDF. See [`examples/capital-call.xml`](examples/capital-call.xml).
+- **XML**: the same model with element names in PascalCase, namespace `urn:ofn:notice:0.1`. Used inside the PDF. See [`examples/capital-call.xml`](examples/capital-call.xml) and [`examples/quarterly-report.xml`](examples/quarterly-report.xml). The namespace names the first version and stays the same for all 0.x; the version is the `ofnVersion` attribute. A fund report uses the same root element and file name (`ofn-notice.xml`) as a notice.
 
 An XSD for the XML form follows once the field list is agreed.
 
@@ -273,11 +355,12 @@ Over the API, authenticity comes from the authenticated connection.
 
 ## 8. Open questions for 0.2
 
-1. Fund-level data (portfolio companies, fund NAV) as an optional second file, or out of scope?
-2. Tax data (German "Steuerliche Ergebnismitteilung", K-1) as its own `kind`?
-3. API: push or pull first? Which portal vendor would pilot it?
-4. Identifiers: should `fund.lei` become required for regulated funds?
-5. Governance: who maintains the standard once several fund managers use it?
+1. Fund-level data: fund NAV, performance and fees are proposed as `fund_report` (3.8). Portfolio holdings per company (cost, fair value, ownership, sector, country, as in the Invest Europe guidelines) next, or out of scope?
+2. Fund reports: which LPs want the fee schedule per investor (`lp_amount`) and which only at fund level? Is one file per investor or one per fund the norm?
+3. Tax data (German "Steuerliche Ergebnismitteilung", K-1) as its own `kind`?
+4. API: push or pull first? Which portal vendor would pilot it?
+5. Identifiers: should `fund.lei` become required for regulated funds?
+6. Governance: who maintains the standard once several fund managers use it?
 
 ## 9. License
 

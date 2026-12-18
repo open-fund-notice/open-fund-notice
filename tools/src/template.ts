@@ -1,6 +1,6 @@
 import { amountFromNumber, fractionFromNumber, fromMicros, micros, sum, ZERO } from "./decimal";
 import { normalizeIban } from "./iban";
-import { OFN_VERSION, type Component, type Finding, type Notice } from "./model";
+import { OFN_REPORT_VERSION, OFN_VERSION, type Component, type FeeLine, type Finding, type Notice } from "./model";
 import { excelDate, readXlsx, type CellValue, type Sheet } from "./xlsx";
 
 /**
@@ -151,8 +151,8 @@ export function readTemplate(bytes: Uint8Array, defaults: TemplateDefaults = {})
   const out: TemplateNotice[] = [];
   for (const sheet of sheets) {
     const r = new SheetReader(sheet);
-    if (r.rowFor(L.noticeId) == null) continue;
-    out.push(sheetToNotice(sheet, r, defaults));
+    if (r.rowFor("report id") != null) out.push(sheetToReport(sheet, r, defaults));
+    else if (r.rowFor(L.noticeId) != null) out.push(sheetToNotice(sheet, r, defaults));
   }
   return out;
 }
@@ -319,4 +319,114 @@ function prune(v: unknown): unknown {
     return out;
   }
   return v;
+}
+
+/** A multiple or rate as a decimal string: 1.38 → "1.38", 0.112 → "0.112". */
+function ratio(v: CellValue | undefined): string | undefined {
+  const n = num(v);
+  if (n == null) return undefined;
+  const t = n.toFixed(6).replace(/0+$/, "");
+  const [i, d = ""] = t.split(".");
+  return `${i}.${d.padEnd(2, "0")}`;
+}
+
+/**
+ * A "Report" sheet (OFN 0.2, proposed): a fund report. Labels in column B,
+ * values in C; the fee table has one fixed row per OFN type, the type code in
+ * column H, amounts in C–F and the description in G. Empty rows are left out.
+ */
+function sheetToReport(sheet: Sheet, r: SheetReader, defaults: TemplateDefaults): TemplateNotice {
+  const findings: Finding[] = [];
+  const warn = (path: string, message: string) => findings.push({ level: "warning", path, message });
+  const example = /example/i.test(sheet.name);
+  const v = (label: string) => r.value(label);
+  const issuerName = str(v("sender (issuer) name")) ?? defaults.issuer?.name;
+  const issuerRole = str(v("sender role")) ?? defaults.issuer?.role;
+  const currency = str(v("reporting currency"))?.toUpperCase() ?? "";
+  const size = amount(v("fund size"));
+
+  const returns = (prefix: string) => ({
+    irr: ratio(v(`${prefix} irr`)),
+    tvpi: ratio(v(`${prefix} tvpi`)),
+    dpi: ratio(v(`${prefix} dpi`)),
+    rvpi: ratio(v(`${prefix} rvpi`)),
+  });
+
+  const fees: FeeLine[] = [];
+  const head = r.rowFor("line");
+  if (head != null) {
+    for (let row = head + 1; row < head + 60; row++) {
+      const label = str(r.at(`B${row}`));
+      if (!label || norm(label).startsWith("net management fee")) break;
+      const type = str(r.at(`H${row}`));
+      const line = {
+        type: type ?? "",
+        amount: amount(r.at(`C${row}`)),
+        inception_to_date: amount(r.at(`D${row}`)),
+        lp_amount: amount(r.at(`E${row}`)),
+        lp_inception_to_date: amount(r.at(`F${row}`)),
+        description: str(r.at(`G${row}`)),
+      };
+      if ([line.amount, line.inception_to_date, line.lp_amount, line.lp_inception_to_date].every((x) => x == null)) continue;
+      if (line.amount == null) line.amount = "0.00";
+      fees.push(line as FeeLine);
+    }
+  }
+
+  const investorCode = str(v("investor code"));
+  const investorName = str(v("investor name"));
+  const docs = str(v("documents"))?.split(";").map((d) => d.trim()).filter(Boolean);
+  const days = num(v("average days outstanding"));
+
+  const notice: Notice = {
+    ofn_version: OFN_REPORT_VERSION,
+    notice_id: str(v("report id")) ?? "",
+    kind: "fund_report",
+    issue_date: excelDate(v("issue date")) ?? "",
+    language: str(v("language")) ?? defaults.language,
+    issuer: { name: issuerName ?? "", ...(issuerRole ? { role: issuerRole } : {}) },
+    fund: { name: str(v("fund name")) ?? "", currency, size },
+    ...(investorCode || investorName ? { investor: { investor_code: investorCode ?? "", name: investorName ?? "" } } : {}),
+    report: {
+      report_type: (str(v("report type")) ?? "") as "quarterly",
+      period_start: excelDate(v("period start")) ?? "",
+      period_end: excelDate(v("period end")) ?? "",
+      currency,
+      audit_status: str(v("audit status")) as "audited" | undefined,
+      valuation_status: str(v("valuation status")),
+      valuation_basis: str(v("valuation basis")),
+      fund_figures: {
+        size,
+        called_to_date: amount(v("called to date")),
+        distributed_to_date: amount(v("distributed to date")),
+        recallable_distributed_to_date: amount(v("of which recallable")),
+        unfunded: amount(v("unfunded")),
+        nav: amount(v("nav at period end")),
+        nav_previous: amount(v("nav at previous period end")),
+        investments_at_cost: amount(v("investments at cost")),
+        investments_at_fair_value: amount(v("investments at fair value")),
+      } as Record<string, string>,
+      performance: {
+        as_of: excelDate(v("performance as of")) ?? excelDate(v("period end")) ?? "",
+        net: returns("net"),
+        gross: returns("gross"),
+        net_without_facility: returns("net without subscription facility"),
+        methodology: str(v("methodology")),
+      },
+      fees_expenses: fees.length ? fees : undefined,
+      subscription_facility: {
+        facility_limit: amount(v("facility limit")),
+        outstanding: amount(v("outstanding at period end")),
+        average_days_outstanding: days != null ? Math.round(days) : undefined,
+      },
+      documents: docs?.length ? docs : undefined,
+    },
+    notes: str(v("notes")),
+  };
+  if (!issuerName) warn("issuer.name", "the sheet names no sender; enter the manager or administrator that issues the report");
+  const out = prune(notice) as Notice;
+  // A performance block with nothing but its date says nothing.
+  const perf = out.report?.performance as Record<string, unknown> | undefined;
+  if (perf && Object.keys(perf).length === 1) delete out.report!.performance;
+  return { sheet: sheet.name, example, notice: out, findings };
 }

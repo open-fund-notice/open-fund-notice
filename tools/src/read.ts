@@ -1,4 +1,4 @@
-import { OFN_FILE_NAMES, OFN_VERSION, OFN_XMP_NAMESPACE, type Finding, type Notice } from "./model";
+import { KNOWN_VERSIONS, OFN_FILE_NAMES, OFN_XMP_NAMESPACE, type Finding, type Notice } from "./model";
 import { embeddedFiles, isSigned, loadPdf, pdfaOf, xmpOf, type EmbeddedFile } from "./pdf-files";
 import { validateNotice } from "./validate";
 import { looksLikeOfnXml, ofnXmlToJson } from "./xml-read";
@@ -72,8 +72,8 @@ export function checkText(text: string, format: Format): Pick<CheckResult, "vali
   }
   if (raw == null) return { valid: false, notice: null, raw, findings };
   const version = (raw as { ofn_version?: unknown }).ofn_version;
-  if (typeof version === "string" && version !== OFN_VERSION) {
-    findings.push({ level: "error", path: "ofn_version", message: `${version} is not a version this validator knows (${OFN_VERSION})` });
+  if (typeof version === "string" && !(KNOWN_VERSIONS as readonly string[]).includes(version)) {
+    findings.push({ level: "error", path: "ofn_version", message: `${version} is not a version this validator knows (${KNOWN_VERSIONS.join(", ")})` });
   }
   const v = validateNotice(raw);
   findings.push(...v.findings);

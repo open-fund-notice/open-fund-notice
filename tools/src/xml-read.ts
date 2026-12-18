@@ -49,18 +49,31 @@ export const MONEY_FIELDS = new Set([
   "closing_balance",
   "cost",
   "value",
+  // 0.2 fund reports
+  "unfunded",
+  "nav",
+  "nav_previous",
+  "investments_at_cost",
+  "investments_at_fair_value",
+  "inception_to_date",
+  "lp_amount",
+  "lp_inception_to_date",
+  "facility_limit",
+  "outstanding",
 ]);
 
 /** Blocks whose currency JSON states once and XML states on each amount. */
-export const CURRENCY_BLOCKS = new Set(["commitment", "cashflow", "statement", "fx"]);
+export const CURRENCY_BLOCKS = new Set(["commitment", "cashflow", "statement", "fx", "report"]);
 
-export const INTEGER_FIELDS = new Set(["call_number", "distribution_number"]);
+export const INTEGER_FIELDS = new Set(["call_number", "distribution_number", "average_days_outstanding"]);
 
 /** Wrapper element → the element it repeats. */
 export const WRAPPERS: Record<string, string> = {
   Components: "Component",
   Consents: "Consent",
   Securities: "Security",
+  FeesExpenses: "FeeLine",
+  Documents: "Document",
 };
 
 /** Elements that repeat in place, and the JSON array they fill. */

@@ -1,0 +1,161 @@
+{
+  "ofn_version": "0.2",
+  "notice_id": "NLV2-QR-2026Q3-LP0147",
+  "kind": "fund_report",
+  "issue_date": "2026-11-30",
+  "language": "en",
+  "issuer": {
+    "name": "Nordlicht Fund Services S.à r.l.",
+    "role": "administrator"
+  },
+  "fund": {
+    "name": "Nordlicht Ventures II",
+    "currency": "EUR",
+    "size": "50000000.00"
+  },
+  "investor": {
+    "investor_code": "LP-0147",
+    "name": "Muster Beteiligungs GmbH"
+  },
+  "commitment": {
+    "currency": "EUR",
+    "commitment": "1000000.00",
+    "called_to_date": "400000.00",
+    "uncalled": "640000.00",
+    "distributed_to_date": "95000.00",
+    "recallable": "40000.00"
+  },
+  "statement": {
+    "period_start": "2026-07-01",
+    "period_end": "2026-09-30",
+    "currency": "EUR",
+    "opening_balance": "380000.00",
+    "contributions": "100000.00",
+    "distributions": "-60000.00",
+    "management_fees": "-12500.00",
+    "fund_expenses": "-2500.00",
+    "realised_gains": "22000.00",
+    "unrealised_gains": "31000.00",
+    "income": "1500.00",
+    "carried_interest": "-4300.00",
+    "closing_balance": "455200.00",
+    "valuation_status": "final",
+    "metrics": {
+      "tvpi": "1.38",
+      "dpi": "0.24",
+      "rvpi": "1.14",
+      "irr": "0.112"
+    }
+  },
+  "report": {
+    "report_type": "quarterly",
+    "period_start": "2026-07-01",
+    "period_end": "2026-09-30",
+    "currency": "EUR",
+    "audit_status": "unaudited",
+    "valuation_status": "final",
+    "valuation_basis": "IPEV Valuation Guidelines (2022)",
+    "fund_figures": {
+      "size": "50000000.00",
+      "called_to_date": "20000000.00",
+      "distributed_to_date": "4750000.00",
+      "recallable_distributed_to_date": "2000000.00",
+      "unfunded": "32000000.00",
+      "nav": "22760000.00",
+      "nav_previous": "19000000.00",
+      "investments_at_cost": "16400000.00",
+      "investments_at_fair_value": "22100000.00"
+    },
+    "performance": {
+      "as_of": "2026-09-30",
+      "net": {
+        "irr": "0.112",
+        "tvpi": "1.38",
+        "dpi": "0.24",
+        "rvpi": "1.14"
+      },
+      "gross": {
+        "irr": "0.168",
+        "tvpi": "1.52"
+      },
+      "net_without_facility": {
+        "irr": "0.098",
+        "tvpi": "1.38",
+        "dpi": "0.24",
+        "rvpi": "1.14"
+      },
+      "methodology": "Daily cash flows to and from LPs; NAV as the final value. Without facility: drawdowns of the subscription facility treated as capital called on the drawdown date."
+    },
+    "fees_expenses": [
+      {
+        "type": "management_fees.gross",
+        "amount": "650000.00",
+        "inception_to_date": "5850000.00",
+        "lp_amount": "13000.00",
+        "lp_inception_to_date": "117000.00",
+        "description": "2.0 % p.a. on commitments during the investment period"
+      },
+      {
+        "type": "management_fees.offsets",
+        "amount": "-25000.00",
+        "inception_to_date": "-75000.00",
+        "lp_amount": "-500.00",
+        "lp_inception_to_date": "-1500.00",
+        "description": "100 % offset of monitoring fees"
+      },
+      {
+        "type": "partnership_expenses.accounting_audit_admin",
+        "amount": "60000.00",
+        "inception_to_date": "480000.00",
+        "lp_amount": "1200.00",
+        "lp_inception_to_date": "9600.00"
+      },
+      {
+        "type": "partnership_expenses.legal",
+        "amount": "40000.00",
+        "inception_to_date": "310000.00",
+        "lp_amount": "800.00",
+        "lp_inception_to_date": "6200.00"
+      },
+      {
+        "type": "partnership_expenses.organisation",
+        "amount": "0.00",
+        "inception_to_date": "400000.00",
+        "lp_amount": "0.00",
+        "lp_inception_to_date": "8000.00",
+        "description": "Capped at 0.8 % of commitments"
+      },
+      {
+        "type": "partnership_expenses.subscription_facility",
+        "amount": "25000.00",
+        "inception_to_date": "140000.00",
+        "lp_amount": "500.00",
+        "lp_inception_to_date": "2800.00",
+        "description": "Interest and commitment fee"
+      },
+      {
+        "type": "carried_interest.accrued_change",
+        "amount": "215000.00",
+        "inception_to_date": "1180000.00",
+        "lp_amount": "4300.00",
+        "lp_inception_to_date": "23600.00",
+        "description": "Accrued, not paid; 20 % over an 8 % hurdle"
+      },
+      {
+        "type": "portfolio_company_fees.monitoring",
+        "amount": "25000.00",
+        "inception_to_date": "75000.00",
+        "description": "Paid by Polarfeld GmbH to the manager; offset in full"
+      }
+    ],
+    "subscription_facility": {
+      "facility_limit": "7500000.00",
+      "outstanding": "2500000.00",
+      "average_days_outstanding": 74
+    },
+    "documents": [
+      "Quarterly report Q3 2026 (PDF)",
+      "Portfolio company overview Q3 2026"
+    ]
+  }
+}

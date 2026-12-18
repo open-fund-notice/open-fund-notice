@@ -6,14 +6,15 @@ The data model follows the **ILPA Capital Call & Distribution Template (v2.0, 20
 
 Website: [openfundnotice.org](https://openfundnotice.org)
 
-Status: **draft 0.1**. Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
+Status: **draft 0.1**, with **0.2 proposed**: quarterly, semi-annual and annual fund reports (fund figures, performance, fees and carry along the ILPA Reporting and Performance Templates). Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
 
 | File | What |
 |---|---|
-| [SPEC.md](SPEC.md) | Specification 0.1, with the ILPA (3.6) and Invest Europe (3.7) mappings |
+| [SPEC.md](SPEC.md) | Specification 0.1, with the ILPA (3.6) and Invest Europe (3.7) mappings; fund reports proposed for 0.2 (3.8) |
 | [schema/ofn-0.1.schema.json](schema/ofn-0.1.schema.json) | JSON Schema 2020-12 (normative) |
-| [examples/](examples/) | Capital call (JSON + XML), distribution, netted notice, capital account statement. Fictional data. |
-| [templates/ofn-notice-template.xlsx](templates/ofn-notice-template.xlsx) | Excel notice template in the ILPA sections plus payment details, with drop-downs, formulas, checks and a filled example. Own layout, not ILPA's workbook. Built by `build_template.py`. |
+| [schema/ofn-0.2.schema.json](schema/ofn-0.2.schema.json) | Proposed 0.2: everything in 0.1 plus `fund_report` |
+| [examples/](examples/) | Capital call (JSON + XML), distribution, netted notice, capital account statement; quarterly report (JSON + XML) and annual report (0.2). Fictional data. |
+| [templates/ofn-notice-template.xlsx](templates/ofn-notice-template.xlsx) | Excel notice template in the ILPA sections plus payment details, with drop-downs, formulas, checks and a filled example; plus a fund report sheet (0.2). Own layout, not ILPA's workbook. Built by `build_template.py`. |
 | [tools/](tools/) | Free tools: validate a notice, write the XML, embed it into an existing PDF without changing the page. TypeScript, runs in the browser and in Node. On the site as [/validator](https://www.openfundnotice.org/validator) and [/converter](https://www.openfundnotice.org/converter). |
 
 ## License

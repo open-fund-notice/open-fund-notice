@@ -1,4 +1,4 @@
-import schema from "../../schema/ofn-0.1.schema.json";
+import schema from "../../schema/ofn-0.2.schema.json";
 import { OFN_XML_NAMESPACE, type Notice } from "./model";
 import { CURRENCY_BLOCKS, MONEY_FIELDS, REPEATED, WRAPPERS } from "./xml-read";
 
@@ -27,6 +27,8 @@ const ATTRIBUTES: Record<string, string[]> = {
   issuer: ["role"],
   cashflow: ["direction", "methodology"],
   component: ["type", "fund_scope"],
+  report: ["report_type"],
+  fee_line: ["type"],
 };
 
 const WRAPPER_OF: Record<string, [string, string]> = Object.fromEntries(
@@ -77,6 +79,7 @@ export function noticeToXml(notice: Notice | Json): string {
   const rowCurrency =
     ((n.cashflow as Json | undefined)?.currency as string | undefined) ??
     ((n.commitment as Json | undefined)?.currency as string | undefined) ??
+    ((n.report as Json | undefined)?.currency as string | undefined) ??
     ((n.fund as Json | undefined)?.currency as string | undefined);
   writeObject(lines, "Notice", n, schema as SchemaNode, "", 0, undefined, rowCurrency, true);
   return lines.join("\n") + "\n";

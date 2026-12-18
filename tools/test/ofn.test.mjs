@@ -33,12 +33,20 @@ async function pdfText(bytes) {
   return out;
 }
 
-const EXAMPLES = ["capital-call.json", "distribution.json", "netted.json", "capital-account-statement.json"];
+const EXAMPLES = [
+  "capital-call.json",
+  "distribution.json",
+  "netted.json",
+  "capital-account-statement.json",
+  "quarterly-report.json",
+  "annual-report.json",
+];
 
-test("the four examples of the standard are valid", () => {
+test("the examples of the standard are valid, without warnings for the reports", () => {
   for (const f of EXAMPLES) {
     const v = OFN.validateNotice(example(f));
     assert.equal(v.valid, true, `${f}: ${JSON.stringify(v.findings)}`);
+    if (f.includes("report")) assert.deepEqual(v.findings, [], f);
   }
 });
 
@@ -89,7 +97,7 @@ test("schema errors read as field and fix", () => {
   const msgs = v.findings.map((f) => `${f.path}: ${f.message}`);
   assert.ok(msgs.includes("investor.investor_code: is missing"), msgs.join("\n"));
   assert.ok(msgs.some((m) => m.startsWith("cashflow.components[0].type: must be one of")), msgs.join("\n"));
-  assert.ok(msgs.includes("fund.colour: is not a field of Open Fund Notice 0.1"), msgs.join("\n"));
+  assert.ok(msgs.includes("fund.colour: is not a field of Open Fund Notice"), msgs.join("\n"));
 });
 
 test("reads the app's test PDFs like the app does", async () => {
@@ -202,4 +210,55 @@ test("the filled template example becomes a valid notice", () => {
   assert.equal(ex.notice.commitment.uncalled, "367500.00");
   assert.equal(ex.notice.issue_date, "2026-11-16");
   assert.equal(cf.payment_instructions.iban, "DE89370400440532013000");
+});
+
+test("fund reports (0.2): rules on fee lines, periods and the capital account", () => {
+  const q = example("quarterly-report.json");
+  const bad = structuredClone(q);
+  bad.report.fees_expenses[1].amount = "25000.00"; // an offset must be negative
+  bad.report.fees_expenses[0].lp_amount = "700000.00"; // more than the fund total
+  bad.report.fees_expenses.push({ type: "partnership_expenses.legal", amount: "1.00" }); // twice
+  bad.statement.period_end = "2026-06-30";
+  const v = OFN.validateNotice(bad);
+  assert.equal(v.valid, false);
+  const paths = v.findings.filter((f) => f.level === "error").map((f) => f.path);
+  for (const p of [
+    "report.fees_expenses[1].amount",
+    "report.fees_expenses[0].lp_amount",
+    "report.fees_expenses[8].type",
+    "statement.period_end",
+  ]) assert.ok(paths.includes(p), `${p} in ${paths}`);
+
+  const pct = structuredClone(q);
+  pct.report.performance.net.irr = "11.2";
+  assert.ok(OFN.validateNotice(pct).findings.some((f) => f.path === "report.performance.net.irr" && f.level === "warning"));
+
+  const old = structuredClone(example("annual-report.json"));
+  old.ofn_version = "0.1";
+  assert.equal(OFN.validateNotice(old).valid, false, "a fund report needs 0.2");
+
+  const noInvestor = structuredClone(example("capital-call.json"));
+  delete noInvestor.investor;
+  assert.equal(OFN.validateNotice(noInvestor).valid, false, "only a fund report may leave out the investor");
+});
+
+test("a fund report embeds and reads back, XMP says fund_report 0.2", async () => {
+  const n = example("quarterly-report.json");
+  const res = await OFN.embedNotice(fx("real-libreoffice.pdf"), n, { date: new Date("2026-12-18T00:00:00Z") });
+  const back = await OFN.checkFile(res.bytes);
+  assert.deepEqual(back.notice, n);
+  const xmp = new TextDecoder("latin1").decode(res.bytes);
+  assert.match(xmp, /<ofn:DocumentType>fund_report<\/ofn:DocumentType>/);
+  assert.match(xmp, /<ofn:Version>0\.2<\/ofn:Version>/);
+});
+
+test("the template's report example becomes a valid fund report", () => {
+  const sheets = OFN.readTemplate(new Uint8Array(readFileSync(join(root, "templates/ofn-notice-template.xlsx"))));
+  const ex = sheets.find((s) => s.sheet === "Report example");
+  assert.ok(ex, sheets.map((s) => s.sheet).join(", "));
+  const v = OFN.validateNotice(ex.notice);
+  assert.equal(v.valid, true, JSON.stringify(v.findings));
+  assert.equal(ex.notice.ofn_version, "0.2");
+  assert.equal(ex.notice.report.fees_expenses.length, 6);
+  assert.deepEqual(ex.notice.statement, undefined);
 });
