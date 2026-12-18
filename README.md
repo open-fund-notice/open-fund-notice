@@ -6,7 +6,7 @@ The data model follows the **ILPA Capital Call & Distribution Template (v2.0, 20
 
 Website: [openfundnotice.org](https://openfundnotice.org)
 
-Status: **draft 0.1**. Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to hello@zahlenwerk.studio.
+Status: **draft 0.1**. Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
 
 | File | What |
 |---|---|
