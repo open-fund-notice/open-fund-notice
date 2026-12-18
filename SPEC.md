@@ -241,7 +241,7 @@ Following the ZUGFeRD / Factur-X principle:
 
 1. The notice is a **PDF/A-3** file.
 2. The data is attached as an embedded file named **`ofn-notice.xml`** (or `ofn-notice.json`), with `AFRelationship` = `Alternative`, because the data represents the same content as the visible page.
-3. The XMP metadata names the OFN version, so software can see it without opening the attachment.
+3. The XMP metadata names the OFN version, so software can see it without opening the attachment. Namespace `urn:ofn:pdfa:notice#` (prefix `ofn`), properties `DocumentFileName`, `DocumentType` (the `kind`) and `Version`, declared in the PDF/A extension schema like Factur-X's `fx:` properties.
 
 The PDF then goes out the way it does today, as a portal download or by e-mail. Nothing changes for the person reading it. (A printed letter loses the data, so it doesn't count as delivery.)
 

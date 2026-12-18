@@ -1,0 +1,25 @@
+{
+  "name": "@open-fund-notice/tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read, validate, write and embed Open Fund Notice data. Runs in the browser and in Node.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node build.mjs && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

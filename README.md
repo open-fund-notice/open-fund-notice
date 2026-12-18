@@ -14,10 +14,11 @@ Status: **draft 0.1**. Feedback from fund managers, administrators, portal vendo
 | [schema/ofn-0.1.schema.json](schema/ofn-0.1.schema.json) | JSON Schema 2020-12 (normative) |
 | [examples/](examples/) | Capital call (JSON + XML), distribution, netted notice, capital account statement. Fictional data. |
 | [templates/ofn-notice-template.xlsx](templates/ofn-notice-template.xlsx) | Excel notice template in the ILPA sections plus payment details, with drop-downs, formulas, checks and a filled example. Own layout, not ILPA's workbook. Built by `build_template.py`. |
+| [tools/](tools/) | Free tools: validate a notice, write the XML, embed it into an existing PDF without changing the page. TypeScript, runs in the browser and in Node. On the site as [/validator](https://www.openfundnotice.org/validator) and [/converter](https://www.openfundnotice.org/converter). |
 
 ## License
 
-Specification, schema, examples and templates: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code (`templates/build_template.py`): [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Anyone may implement Open Fund Notice.
+Specification, schema, examples and templates: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code (`templates/build_template.py`, `tools/`): [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Anyone may implement Open Fund Notice.
 
 ILPA and Invest Europe are named for mapping only. Their templates and guidelines remain theirs; this project is not affiliated with or endorsed by either.
 
