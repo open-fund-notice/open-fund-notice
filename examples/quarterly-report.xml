@@ -57,6 +57,7 @@
       <RecallableDistributedToDate currency="EUR">2000000.00</RecallableDistributedToDate>
       <Unfunded currency="EUR">32000000.00</Unfunded>
       <Nav currency="EUR">22760000.00</Nav>
+      <CarriedInterestAccrued currency="EUR">1180000.00</CarriedInterestAccrued>
       <NavPrevious currency="EUR">19000000.00</NavPrevious>
       <InvestmentsAtCost currency="EUR">16400000.00</InvestmentsAtCost>
       <InvestmentsAtFairValue currency="EUR">22100000.00</InvestmentsAtFairValue>
@@ -140,6 +141,70 @@
       <Outstanding currency="EUR">2500000.00</Outstanding>
       <AverageDaysOutstanding>74</AverageDaysOutstanding>
     </SubscriptionFacility>
+    <Holdings>
+      <Holding status="unrealised">
+        <Name>Polarfeld</Name>
+        <LegalName>Polarfeld GmbH</LegalName>
+        <Country>DE</Country>
+        <Sector>Industrial software</Sector>
+        <Stage>Series B</Stage>
+        <FirstInvestmentDate>2024-03-14</FirstInvestmentDate>
+        <Ownership>0.142</Ownership>
+        <Cost currency="EUR">5200000.00</Cost>
+        <FairValue currency="EUR">9800000.00</FairValue>
+        <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
+        <ValuationMethod>Last round</ValuationMethod>
+      </Holding>
+      <Holding status="unrealised">
+        <Name>Kvist Analytics</Name>
+        <Country>SE</Country>
+        <Sector>Data infrastructure</Sector>
+        <Stage>Series A</Stage>
+        <FirstInvestmentDate>2024-09-02</FirstInvestmentDate>
+        <Ownership>0.118</Ownership>
+        <Cost currency="EUR">4100000.00</Cost>
+        <FairValue currency="EUR">6300000.00</FairValue>
+        <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
+        <ValuationMethod>Multiples</ValuationMethod>
+      </Holding>
+      <Holding status="unrealised">
+        <Name>Nordwerk Robotics</Name>
+        <Country>DE</Country>
+        <Sector>Robotics</Sector>
+        <Stage>Seed</Stage>
+        <FirstInvestmentDate>2025-02-20</FirstInvestmentDate>
+        <Ownership>0.095</Ownership>
+        <Cost currency="EUR">3600000.00</Cost>
+        <FairValue currency="EUR">3600000.00</FairValue>
+        <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
+        <ValuationMethod>Cost</ValuationMethod>
+      </Holding>
+      <Holding status="partially_realised">
+        <Name>Havbris</Name>
+        <Country>NO</Country>
+        <Sector>Climate technology</Sector>
+        <Stage>Series A</Stage>
+        <FirstInvestmentDate>2025-06-11</FirstInvestmentDate>
+        <Ownership>0.064</Ownership>
+        <Cost currency="EUR">3500000.00</Cost>
+        <FairValue currency="EUR">2400000.00</FairValue>
+        <RealisedProceeds currency="EUR">4750000.00</RealisedProceeds>
+        <ValuationMethod>Last round</ValuationMethod>
+        <Description>Secondary sale of half the stake in Q3 2026</Description>
+      </Holding>
+      <Holding status="written_off">
+        <Name>Lumo Health</Name>
+        <Country>FI</Country>
+        <Sector>Digital health</Sector>
+        <Stage>Seed</Stage>
+        <FirstInvestmentDate>2024-05-08</FirstInvestmentDate>
+        <Ownership>0.081</Ownership>
+        <Cost currency="EUR">900000.00</Cost>
+        <FairValue currency="EUR">0.00</FairValue>
+        <RealisedProceeds currency="EUR">0.00</RealisedProceeds>
+        <Description>Wound down in 2025; written off in full</Description>
+      </Holding>
+    </Holdings>
     <Documents>
       <Document>Quarterly report Q3 2026 (PDF)</Document>
       <Document>Portfolio company overview Q3 2026</Document>

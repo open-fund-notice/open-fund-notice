@@ -305,7 +305,7 @@ FEE_TYPES = [
 def build_report(ws, ex=None):
     """Fund report (OFN 0.2, proposed): label in B, value in C; the fee table has fixed rows."""
     ws.sheet_view.showGridLines = False
-    for col, w in zip("ABCDEFGH", [4, 50, 20, 20, 20, 20, 46, 40]):
+    for col, w in zip("ABCDEFGHIJK", [4, 50, 20, 20, 20, 20, 46, 40, 22, 16, 18]):
         ws.column_dimensions[col].width = w
     v = ex or {}
     row = [1]
@@ -370,10 +370,11 @@ def build_report(ws, ex=None):
     field("Distributed to date", "distributed_to_date", AMT)
     recall = field("Of which recallable", "recallable_distributed_to_date", AMT)
     unf = field("Unfunded", "unfunded", AMT, note="Commitments not yet called, gross of recallable distributions")
-    field("NAV at period end", "nav", AMT)
+    field("NAV at period end", "nav", AMT, note="After accrued carried interest")
+    field("Accrued carried interest (balance)", "carried_interest_accrued", AMT, note="Already deducted from NAV")
     field("NAV at previous period end", "nav_previous", AMT)
     field("Investments at cost", "investments_at_cost", AMT)
-    field("Investments at fair value", "investments_at_fair_value", AMT)
+    fv_cell = field("Investments at fair value", "investments_at_fair_value", AMT)
     gap()
 
     title("3. Investor (leave empty for a fund-level report that goes to all investors)")
@@ -417,13 +418,44 @@ def build_report(ws, ex=None):
         cc.font, cc.number_format = font(bold=True), AMT
     row[0] += 2
 
-    title("6. Subscription facility")
+    title("6. Holdings (one row per portfolio company; keep realised and written-off ones)")
+    r = row[0]
+    for col, h in enumerate(["Company", "Status", "Ownership", "Cost", "Fair value", "Realised proceeds", "Country", "Sector", "First investment", "Valuation method"], 2):
+        cc = ws.cell(row=r, column=col, value=h)
+        cc.font, cc.fill = font(bold=True), HEAD_FILL
+    row[0] += 1
+    hfirst = row[0]
+    status_dv = dv_list(["unrealised", "partially_realised", "realised", "written_off"])
+    hold = v.get("holdings", [])
+    keys = ["name", "status", "ownership", "cost", "fair_value", "realised_proceeds", "country", "sector", "first_investment_date", "valuation_method"]
+    fmts = [None, None, "0.0%", AMT, AMT, AMT, None, None, DATE, None]
+    for i in range(20):
+        r = row[0]
+        hv = hold[i] if i < len(hold) else {}
+        for col, (k, fmt) in enumerate(zip(keys, fmts), 2):
+            cc = ws.cell(row=r, column=col, value=hv.get(k))
+            cc.font, cc.fill, cc.border = INPUT_FONT, INPUT_FILL, BOX
+            if fmt:
+                cc.number_format = fmt
+            if k == "status":
+                status_dv.add(cc)
+        row[0] += 1
+    hlast = row[0] - 1
+    r = row[0]
+    ws.cell(row=r, column=2, value="Held at period end (unrealised and partially realised)").font = font(bold=True)
+    for col in "EF":
+        cc = ws.cell(row=r, column=" BCDEF".index(col) + 1, value=f'=SUMIFS({col}{hfirst}:{col}{hlast},C{hfirst}:C{hlast},"unrealised")+SUMIFS({col}{hfirst}:{col}{hlast},C{hfirst}:C{hlast},"partially_realised")')
+        cc.font, cc.number_format = font(bold=True), AMT
+    held_row = r
+    row[0] += 2
+
+    title("7. Subscription facility")
     field("Facility limit", "facility_limit", AMT)
     field("Outstanding at period end", "outstanding", AMT)
     field("Average days outstanding", "average_days_outstanding", "0")
     gap()
 
-    title("7. Documents and notes")
+    title("8. Documents and notes")
     field("Documents (separate with ;)", "documents")
     field("Notes", "notes")
     gap()
@@ -439,6 +471,8 @@ def build_report(ws, ex=None):
     t, d_, rv = perf[("net", "tvpi")], perf[("net", "dpi")], perf[("net", "rvpi")]
     check("Net TVPI = DPI + RVPI", f'=IF(OR({t}="",{d_}="",{rv}=""),"n/a",IF(ABS({t}-{d_}-{rv})<=0.01,"OK","Check"))')
     check("Offsets, waivers, rebates not positive", f'=IF(COUNTIF(C{first + 1}:F{first + 3},">0")=0,"OK","Check")')
+    check("Held companies add up to investments at fair value", f'=IF(OR({fv_cell}="",F{held_row}=0),"n/a",IF(ABS(F{held_row}-{fv_cell})<0.005,"OK","Check"))')
+    check("Realised or written off: no fair value left", f'=IF(SUMPRODUCT(((C{hfirst}:C{hlast}="realised")+(C{hfirst}:C{hlast}="written_off"))*(F{hfirst}:F{hlast}<>0))=0,"OK","Check")')
     check("Investor share not above fund amount", f'=IF(SUMPRODUCT((E{first}:E{last}<>"")*(ABS(E{first}:E{last})>ABS(C{first}:C{last})))=0,"OK","Check")')
     ws.freeze_panes = "A3"
     ws.sheet_view.zoomScale = 110
@@ -486,6 +520,14 @@ REX = {
         "partnership_expenses.subscription_facility": {"amount": 25000, "itd": 140000, "lp": 500, "lp_itd": 2800},
         "carried_interest.accrued_change": {"amount": 215000, "itd": 1180000, "lp": 4300, "lp_itd": 23600},
     },
+    "carried_interest_accrued": 1180000,
+    "holdings": [
+        {"name": "Polarfeld", "status": "unrealised", "ownership": 0.142, "cost": 5200000, "fair_value": 9800000, "realised_proceeds": 0, "country": "DE", "sector": "Industrial software", "first_investment_date": date(2024, 3, 14), "valuation_method": "Last round"},
+        {"name": "Kvist Analytics", "status": "unrealised", "ownership": 0.118, "cost": 4100000, "fair_value": 6300000, "realised_proceeds": 0, "country": "SE", "sector": "Data infrastructure", "first_investment_date": date(2024, 9, 2), "valuation_method": "Multiples"},
+        {"name": "Nordwerk Robotics", "status": "unrealised", "ownership": 0.095, "cost": 3600000, "fair_value": 3600000, "realised_proceeds": 0, "country": "DE", "sector": "Robotics", "first_investment_date": date(2025, 2, 20), "valuation_method": "Cost"},
+        {"name": "Havbris", "status": "partially_realised", "ownership": 0.064, "cost": 3500000, "fair_value": 2400000, "realised_proceeds": 4750000, "country": "NO", "sector": "Climate technology", "first_investment_date": date(2025, 6, 11), "valuation_method": "Last round"},
+        {"name": "Lumo Health", "status": "written_off", "ownership": 0.081, "cost": 900000, "fair_value": 0, "realised_proceeds": 0, "country": "FI", "sector": "Digital health", "first_investment_date": date(2024, 5, 8)},
+    ],
     "facility_limit": 7500000, "outstanding": 2500000, "average_days_outstanding": 74,
     "documents": "Quarterly report Q3 2026 (PDF); Portfolio company overview Q3 2026",
 }

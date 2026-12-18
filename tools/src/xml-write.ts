@@ -29,6 +29,7 @@ const ATTRIBUTES: Record<string, string[]> = {
   component: ["type", "fund_scope"],
   report: ["report_type"],
   fee_line: ["type"],
+  holding: ["status"],
 };
 
 const WRAPPER_OF: Record<string, [string, string]> = Object.fromEntries(

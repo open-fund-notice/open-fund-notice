@@ -1,6 +1,6 @@
 import { amountFromNumber, fractionFromNumber, fromMicros, micros, sum, ZERO } from "./decimal";
 import { normalizeIban } from "./iban";
-import { OFN_REPORT_VERSION, OFN_VERSION, type Component, type FeeLine, type Finding, type Notice } from "./model";
+import { OFN_REPORT_VERSION, OFN_VERSION, type Component, type FeeLine, type Finding, type Holding, type Notice } from "./model";
 import { excelDate, readXlsx, type CellValue, type Sheet } from "./xlsx";
 
 /**
@@ -373,6 +373,28 @@ function sheetToReport(sheet: Sheet, r: SheetReader, defaults: TemplateDefaults)
     }
   }
 
+  const holdings: Record<string, unknown>[] = [];
+  const hHead = r.rowFor("company");
+  if (hHead != null) {
+    for (let row = hHead + 1; row < hHead + 80; row++) {
+      const name = str(r.at(`B${row}`));
+      if (name && norm(name).startsWith("held at period end")) break;
+      if (!name) continue;
+      holdings.push({
+        name,
+        status: str(r.at(`C${row}`)),
+        country: str(r.at(`H${row}`))?.toUpperCase(),
+        sector: str(r.at(`I${row}`)),
+        first_investment_date: excelDate(r.at(`J${row}`)),
+        ownership: ratio(r.at(`D${row}`)),
+        cost: amount(r.at(`E${row}`)),
+        fair_value: amount(r.at(`F${row}`)),
+        realised_proceeds: amount(r.at(`G${row}`)),
+        valuation_method: str(r.at(`K${row}`)),
+      });
+    }
+  }
+
   const investorCode = str(v("investor code"));
   const investorName = str(v("investor name"));
   const docs = str(v("documents"))?.split(";").map((d) => d.trim()).filter(Boolean);
@@ -402,6 +424,7 @@ function sheetToReport(sheet: Sheet, r: SheetReader, defaults: TemplateDefaults)
         recallable_distributed_to_date: amount(v("of which recallable")),
         unfunded: amount(v("unfunded")),
         nav: amount(v("nav at period end")),
+        carried_interest_accrued: amount(v("accrued carried interest")),
         nav_previous: amount(v("nav at previous period end")),
         investments_at_cost: amount(v("investments at cost")),
         investments_at_fair_value: amount(v("investments at fair value")),
@@ -419,6 +442,7 @@ function sheetToReport(sheet: Sheet, r: SheetReader, defaults: TemplateDefaults)
         outstanding: amount(v("outstanding at period end")),
         average_days_outstanding: days != null ? Math.round(days) : undefined,
       },
+      holdings: holdings.length ? (holdings as Holding[]) : undefined,
       documents: docs?.length ? docs : undefined,
     },
     notes: str(v("notes")),

@@ -197,7 +197,36 @@ function ruleFindings(n: Notice): Finding[] {
         err(`report.fees_expenses[${i}].inception_to_date`, `${l.inception_to_date} since inception is less than ${l.amount} this period`);
       }
     });
+    const names = new Set<string>();
+    const held: typeof r.holdings = [];
+    (r.holdings ?? []).forEach((h, i) => {
+      const at = `report.holdings[${i}]`;
+      if (names.has(h.name)) err(`${at}.name`, `${h.name} appears twice; one entry per company`);
+      names.add(h.name);
+      for (const f of ["cost", "fair_value", "realised_proceeds"] as const) {
+        if (h[f] != null && micros(h[f] as string) < ZERO) err(`${at}.${f}`, "is not negative");
+      }
+      if (h.ownership != null && (micros(h.ownership) < ZERO || micros(h.ownership) > micros("1"))) {
+        err(`${at}.ownership`, `${h.ownership} is not a fraction between 0 and 1`);
+      }
+      if ((h.status === "realised" || h.status === "written_off") && h.fair_value != null && micros(h.fair_value) !== ZERO) {
+        err(`${at}.fair_value`, `a ${h.status.replace("_", " ")} investment has no fair value left`);
+      }
+      if (h.status === "unrealised" || h.status === "partially_realised") held.push(h);
+    });
+    const ffh = r.fund_figures;
+    for (const [field, key] of [["investments_at_fair_value", "fair_value"], ["investments_at_cost", "cost"]] as const) {
+      const total = ffh?.[field];
+      if (total == null || held.length === 0 || held.some((h) => h[key] == null)) continue;
+      const s2 = sum(held.map((h) => h[key] as string));
+      if (s2 !== micros(total)) {
+        out.push({ level: "warning", path: `report.fund_figures.${field}`, message: `${total} is not the sum of the held companies' ${key} (${fromMicros(s2)})` });
+      }
+    }
     const ff = r.fund_figures;
+    if (ff?.carried_interest_accrued != null && micros(ff.carried_interest_accrued) < ZERO) {
+      err("report.fund_figures.carried_interest_accrued", "is a balance owed to the GP and not negative; a clawback goes in the notes");
+    }
     if (ff?.size != null && n.fund.size != null && ff.size !== n.fund.size) {
       err("report.fund_figures.size", `${ff.size} is not fund.size ${n.fund.size}`);
     }

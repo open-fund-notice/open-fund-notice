@@ -62,6 +62,7 @@
       "recallable_distributed_to_date": "2000000.00",
       "unfunded": "32000000.00",
       "nav": "22760000.00",
+      "carried_interest_accrued": "1180000.00",
       "nav_previous": "19000000.00",
       "investments_at_cost": "16400000.00",
       "investments_at_fair_value": "22100000.00"
@@ -153,6 +154,75 @@
       "outstanding": "2500000.00",
       "average_days_outstanding": 74
     },
+    "holdings": [
+      {
+        "name": "Polarfeld",
+        "legal_name": "Polarfeld GmbH",
+        "country": "DE",
+        "sector": "Industrial software",
+        "stage": "Series B",
+        "first_investment_date": "2024-03-14",
+        "status": "unrealised",
+        "ownership": "0.142",
+        "cost": "5200000.00",
+        "fair_value": "9800000.00",
+        "realised_proceeds": "0.00",
+        "valuation_method": "Last round"
+      },
+      {
+        "name": "Kvist Analytics",
+        "country": "SE",
+        "sector": "Data infrastructure",
+        "stage": "Series A",
+        "first_investment_date": "2024-09-02",
+        "status": "unrealised",
+        "ownership": "0.118",
+        "cost": "4100000.00",
+        "fair_value": "6300000.00",
+        "realised_proceeds": "0.00",
+        "valuation_method": "Multiples"
+      },
+      {
+        "name": "Nordwerk Robotics",
+        "country": "DE",
+        "sector": "Robotics",
+        "stage": "Seed",
+        "first_investment_date": "2025-02-20",
+        "status": "unrealised",
+        "ownership": "0.095",
+        "cost": "3600000.00",
+        "fair_value": "3600000.00",
+        "realised_proceeds": "0.00",
+        "valuation_method": "Cost"
+      },
+      {
+        "name": "Havbris",
+        "country": "NO",
+        "sector": "Climate technology",
+        "stage": "Series A",
+        "first_investment_date": "2025-06-11",
+        "status": "partially_realised",
+        "ownership": "0.064",
+        "cost": "3500000.00",
+        "fair_value": "2400000.00",
+        "realised_proceeds": "4750000.00",
+        "valuation_method": "Last round",
+        "description": "Secondary sale of half the stake in Q3 2026"
+      },
+      {
+        "name": "Lumo Health",
+        "country": "FI",
+        "sector": "Digital health",
+        "stage": "Seed",
+        "first_investment_date": "2024-05-08",
+        "status": "written_off",
+        "ownership": "0.081",
+        "cost": "900000.00",
+        "fair_value": "0.00",
+        "realised_proceeds": "0.00",
+        "description": "Wound down in 2025; written off in full"
+      }
+    ],
     "documents": [
       "Quarterly report Q3 2026 (PDF)",
       "Portfolio company overview Q3 2026"

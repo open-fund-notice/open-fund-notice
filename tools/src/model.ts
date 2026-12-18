@@ -30,6 +30,16 @@ export type FeeLine = {
   description?: string;
 };
 
+export type Holding = {
+  name: string;
+  status: "unrealised" | "partially_realised" | "realised" | "written_off";
+  ownership?: string;
+  cost?: string;
+  fair_value?: string;
+  realised_proceeds?: string;
+  [k: string]: unknown;
+};
+
 export type Returns = { irr?: string; tvpi?: string; dpi?: string; rvpi?: string };
 
 export type Report = {
@@ -41,6 +51,7 @@ export type Report = {
   fund_figures?: Record<string, string>;
   performance?: { as_of: string; net?: Returns; gross?: Returns; net_without_facility?: Returns; gross_without_facility?: Returns; methodology?: string };
   fees_expenses?: FeeLine[];
+  holdings?: Holding[];
   [k: string]: unknown;
 };
 

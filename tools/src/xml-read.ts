@@ -60,6 +60,9 @@ export const MONEY_FIELDS = new Set([
   "lp_inception_to_date",
   "facility_limit",
   "outstanding",
+  "carried_interest_accrued",
+  "fair_value",
+  "realised_proceeds",
 ]);
 
 /** Blocks whose currency JSON states once and XML states on each amount. */
@@ -74,6 +77,7 @@ export const WRAPPERS: Record<string, string> = {
   Securities: "Security",
   FeesExpenses: "FeeLine",
   Documents: "Document",
+  Holdings: "Holding",
 };
 
 /** Elements that repeat in place, and the JSON array they fill. */

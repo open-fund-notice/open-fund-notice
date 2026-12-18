@@ -872,7 +872,11 @@
         },
         "nav": {
           "$ref": "#/$defs/amount",
-          "description": "Net asset value of the fund at period_end."
+          "description": "Net asset value of the fund at period_end, after accrued carried interest."
+        },
+        "carried_interest_accrued": {
+          "$ref": "#/$defs/amount",
+          "description": "Accrued carried interest at period_end, not yet paid: the balance, already deducted from nav. nav + carried_interest_accrued is the NAV before carry."
         },
         "nav_previous": {
           "$ref": "#/$defs/amount",
@@ -1021,12 +1025,86 @@
         "subscription_facility": {
           "$ref": "#/$defs/subscription_facility"
         },
+        "holdings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/holding"
+          },
+          "description": "The schedule of investments at period_end, one entry per portfolio company."
+        },
         "documents": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "description": "Names of the full documents this report comes with (financial statements, portfolio report)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "holding": {
+      "type": "object",
+      "description": "One portfolio investment at period_end (Invest Europe portfolio reporting). Amounts in the report currency.",
+      "required": [
+        "name",
+        "status"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "legal_name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2, where the company is headquartered."
+        },
+        "sector": {
+          "type": "string",
+          "description": "Free text, e.g. 'Software', 'Industrial technology'."
+        },
+        "stage": {
+          "type": "string",
+          "description": "Free text, e.g. 'Seed', 'Series A', 'Buyout'."
+        },
+        "website": {
+          "type": "string"
+        },
+        "first_investment_date": {
+          "$ref": "#/$defs/date"
+        },
+        "status": {
+          "enum": [
+            "unrealised",
+            "partially_realised",
+            "realised",
+            "written_off"
+          ]
+        },
+        "ownership": {
+          "$ref": "#/$defs/ratio",
+          "description": "Fully diluted stake the fund holds, as a fraction."
+        },
+        "cost": {
+          "$ref": "#/$defs/amount",
+          "description": "Total invested since inception, including follow-ons."
+        },
+        "fair_value": {
+          "$ref": "#/$defs/amount",
+          "description": "Fair value at period_end; 0.00 once realised or written off."
+        },
+        "realised_proceeds": {
+          "$ref": "#/$defs/amount",
+          "description": "Proceeds received since inception."
+        },
+        "valuation_method": {
+          "type": "string",
+          "description": "E.g. 'Last round', 'Multiples', 'DCF', 'Cost'."
+        },
+        "description": {
+          "type": "string"
         }
       },
       "additionalProperties": false

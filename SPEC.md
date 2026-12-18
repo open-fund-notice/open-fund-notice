@@ -29,9 +29,9 @@ Proposed for 0.2:
 
 | `kind` | What it is | Required parts |
 |---|---|---|
-| `fund_report` | Quarterly, semi-annual or annual report: fund figures, performance, fees and expenses; optionally this investor's capital account | `report`; `ofn_version` `"0.2"` |
+| `fund_report` | Quarterly, semi-annual or annual report: fund figures, performance, fees and expenses, portfolio holdings; optionally this investor's capital account | `report`; `ofn_version` `"0.2"` |
 
-Not in 0.2: portfolio holdings (per company), full financial statements, K-1 / tax statements, transfers of interests, side letters. Candidates for later versions.
+Not in 0.2: full financial statements, K-1 / tax statements, transfers of interests, side letters. Candidates for later versions.
 
 ## 3. Data model
 
@@ -225,7 +225,7 @@ A notice that fills the fields above meets the Invest Europe list; with `ilpa_te
 
 ### 3.8 Fund report (proposed for 0.2)
 
-A periodic report: what the fund is worth, how it performs and what it cost, for one period. The report PDF stays as it is (often 30 to 80 pages); the data covers the figures an investor books or monitors, not the narrative or the portfolio pages.
+A periodic report: what the fund is worth, how it performs and what it cost, for one period. The report PDF stays as it is (often 30 to 80 pages); the data covers the figures an investor books or monitors and the schedule of investments, not the narrative.
 
 A `fund_report` can go out two ways:
 - **Fund level, the same file for every investor:** no `investor`, only `report`. Each investor's own capital account then follows as a `capital_account_statement`.
@@ -240,13 +240,28 @@ A `fund_report` can go out two ways:
 | `currency` | Reporting currency; every amount in the report is in it (in XML on each amount, as everywhere). |
 | `audit_status` | `audited`, `reviewed` or `unaudited`. An annual report states it. |
 | `valuation_status`, `valuation_basis` | As in 3.4; basis as text, e.g. "IPEV Valuation Guidelines (2022)". |
-| `fund_figures` | Fund level at `period_end`: `size`, `called_to_date`, `distributed_to_date`, `recallable_distributed_to_date`, `unfunded`, `nav`, `nav_previous`, `investments_at_cost`, `investments_at_fair_value`. |
+| `fund_figures` | Fund level at `period_end`: `size`, `called_to_date`, `distributed_to_date`, `recallable_distributed_to_date`, `unfunded`, `nav`, `carried_interest_accrued`, `nav_previous`, `investments_at_cost`, `investments_at_fair_value`. **`nav` is after accrued carried interest**; `carried_interest_accrued` is that accrual as a balance, so `nav` + `carried_interest_accrued` is the NAV before carry. |
 | `performance` | Since inception, at `as_of`: `net` and `gross` returns, each with `irr`, `tvpi`, `dpi`, `rvpi`; the same `net_without_facility` and `gross_without_facility`; `methodology` as text. Rates as fractions (`0.112` = 11.2 %), multiples as is. Gross TVPI is the MOIC. |
 | `fees_expenses` | The fees, expenses and carried interest schedule, one line per type (below). |
 | `subscription_facility` | `facility_limit`, `outstanding` at `period_end`, `average_days_outstanding`. |
+| `holdings` | The schedule of investments at `period_end`, one entry per portfolio company (below). |
 | `documents` | Names of the full documents the data comes with (report PDF, audited financial statements). |
 
-**Fee lines.** Each line has `type`, `amount` (fund level, this period) and optionally `inception_to_date`, `lp_amount` and `lp_inception_to_date` (this investor's share), `description`. Charges are positive; offsets, waivers and rebates are their own negative lines, so the net management fee is the sum of the `management_fees.*` lines. Carried interest is the change in the accrual (may be negative) or what was paid.
+**Fee lines.** Each line has `type`, `amount` (fund level, this period) and optionally `inception_to_date`, `lp_amount` and `lp_inception_to_date` (this investor's share), `description`. Charges are positive; offsets, waivers and rebates are their own negative lines, so the net management fee is the sum of the `management_fees.*` lines. Carried interest is the change in the accrual (may be negative) or what was paid; the balance itself is `fund_figures.carried_interest_accrued`.
+
+**Holdings.** One entry per portfolio company, as in the Invest Europe portfolio reporting. Realised and written-off companies stay in the list, so cost and proceeds since inception add up.
+
+| Field | Notes |
+|---|---|
+| `name` | Required. Name the company is known by; `legal_name` optional. |
+| `status` | Required: `unrealised`, `partially_realised`, `realised`, `written_off`. |
+| `country`, `sector`, `stage`, `website` | ISO 3166-1 alpha-2; the others free text. |
+| `first_investment_date` | Date of the first investment. |
+| `ownership` | Fully diluted stake the fund holds, as a fraction. |
+| `cost` | Invested since inception, follow-ons included. |
+| `fair_value` | At `period_end`; `0.00` once realised or written off. |
+| `realised_proceeds` | Received since inception. |
+| `valuation_method`, `description` | Free text, e.g. "Last round", "Multiples", "Cost". |
 
 | OFN `type` | Meaning |
 |---|---|
@@ -276,6 +291,8 @@ Rules:
 - `lp_amount` is not more than `amount`; `inception_to_date` is not less than `amount`.
 - `fund_figures.size` equals `fund.size` if both are given. `called_to_date` + `unfunded` = `size` + `recallable_distributed_to_date` (as for the investor in 3.2); a report that keeps recallable amounts out of `unfunded` gets a warning, not an error.
 - `tvpi` = `dpi` + `rvpi` within 0.01 (a warning, because of rounding).
+- `carried_interest_accrued` is not negative.
+- Holdings: one entry per `name`; amounts not negative; `ownership` between 0 and 1; a realised or written-off company has `fair_value` 0. The `cost` and `fair_value` of the companies still held (`unrealised`, `partially_realised`) add up to `investments_at_cost` and `investments_at_fair_value` (a warning, since some funds hold other assets there).
 
 **Alignment.** The fields follow the two ILPA templates in use since Q1 2026, and the Invest Europe guidelines:
 
@@ -284,7 +301,7 @@ Rules:
 | ILPA Reporting Template (2025) | Capital account: opening, contributions, distributions, fees, expenses, gains, carry, closing | `statement` (3.4) |
 | | Management fees: gross, offsets, waivers, rebates | `management_fees.*` lines |
 | | Partnership expenses by category | `partnership_expenses.*` lines |
-| | Carried interest: accrued and paid | `carried_interest.*` lines |
+| | Carried interest: accrued and paid | `carried_interest.*` lines, balance in `fund_figures.carried_interest_accrued` |
 | | Fees and reimbursements paid by portfolio companies to the GP and related parties | `portfolio_company_fees.*` lines |
 | | Period, inception-to-date, LP share and total fund | `amount`, `inception_to_date`, `lp_amount`, `lp_inception_to_date` |
 | ILPA Performance Template (2025) | Gross and net IRR and multiples since inception | `performance.gross`, `performance.net` |
@@ -293,6 +310,7 @@ Rules:
 | | Performance: IRR, TVPI, DPI, RVPI | `performance` |
 | | Fees, expenses and carried interest | `fees_expenses` |
 | | Valuation policy and status | `valuation_basis`, `valuation_status` |
+| | Portfolio: company, country, sector, stage, date of first investment, stake, cost, fair value, proceeds, valuation method | `holdings` |
 
 The categories are OFN's own, grouped like the ILPA Reporting Template. Before 0.2 is final they get checked line by line against the ILPA workbook, with a mapping column as in 3.3.1. ILPA's templates and workbooks remain ILPA's.
 
@@ -355,7 +373,7 @@ Over the API, authenticity comes from the authenticated connection.
 
 ## 8. Open questions for 0.2
 
-1. Fund-level data: fund NAV, performance and fees are proposed as `fund_report` (3.8). Portfolio holdings per company (cost, fair value, ownership, sector, country, as in the Invest Europe guidelines) next, or out of scope?
+1. Fund-level data: fund NAV, performance and fees are proposed as `fund_report` (3.8). Portfolio holdings are in 3.8 as a flat list per company; do LPs also need per-instrument detail (share classes, loans) or per-period movements (new investments, exits)?
 2. Fund reports: which LPs want the fee schedule per investor (`lp_amount`) and which only at fund level? Is one file per investor or one per fund the norm?
 3. Tax data (German "Steuerliche Ergebnismitteilung", K-1) as its own `kind`?
 4. API: push or pull first? Which portal vendor would pilot it?

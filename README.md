@@ -6,7 +6,7 @@ The data model follows the **ILPA Capital Call & Distribution Template (v2.0, 20
 
 Website: [openfundnotice.org](https://openfundnotice.org)
 
-Status: **draft 0.1**, with **0.2 proposed**: quarterly, semi-annual and annual fund reports (fund figures, performance, fees and carry along the ILPA Reporting and Performance Templates). Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
+Status: **draft 0.1**, with **0.2 proposed**: quarterly, semi-annual and annual fund reports (fund figures, performance, fees and carry along the ILPA Reporting and Performance Templates, portfolio holdings along Invest Europe). Feedback from fund managers, administrators, portal vendors and investors is welcome: open an issue or write to contact@openfundnotice.org.
 
 | File | What |
 |---|---|
