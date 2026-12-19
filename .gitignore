@@ -1,5 +1,5 @@
 .DS_Store
 __pycache__/
 
-# Build output of tools/ (the website copy lives in the site repo)
+# Build output of tools/ (the website build makes its own from this repository)
 /site/

@@ -46,7 +46,7 @@ npm test            # builds, then runs test/*.test.mjs (needs poppler for the p
 node build-samples.mjs   # the sample files the site offers; needs LibreOffice
 ```
 
-`npm run build` writes `dist/` (Node) and `site/tools/ofn-tools.js` plus `site/tools/vendor/` (pdf.js) for the site. The site has no build step, so the built files are committed.
+`npm run build` writes `dist/` (Node) and `site/tools/ofn-tools.js` plus `site/tools/vendor/` (pdf.js) for the site. Neither is committed: the website build clones this repository and runs the same build, so a push to `main` here is what the site serves.
 
 ## Not yet
 

@@ -1,0 +1,21 @@
+# Rebuilds www.openfundnotice.org when the specification, schema, examples, templates or tools change.
+# The website build (open-fund-notice/website) clones this repository and builds tools/ from it.
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+    paths: [SPEC.md, "schema/**", "examples/**", "templates/**", "tools/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
